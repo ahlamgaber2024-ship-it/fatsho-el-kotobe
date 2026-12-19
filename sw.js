@@ -1,7 +1,9 @@
-const CACHE_NAME = 'fattishu-al-kutub-v5';
+const CACHE_NAME = 'fattishu-al-kutub-v6';
 const ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './icons.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

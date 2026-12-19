@@ -7,8 +7,8 @@
   "orientation": "portrait",
   "lang": "ar",
   "dir": "rtl",
-  "background_color": "#211334",
-  "theme_color": "#211334",
+  "background_color": "#f4f2f7",
+  "theme_color": "#3d2466",
   "icons": [
     {
       "src": "./icon-192.png",

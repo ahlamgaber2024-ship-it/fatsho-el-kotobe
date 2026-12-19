@@ -2,216 +2,610 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>فتشوا الكتب</title>
-  <meta name="theme-color" content="#211334" />
+  <meta name="theme-color" content="#3d2466" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./1797683252326.jpg" />
-  <style>
-    :root {
-      --bg: #211334;
-      --card: #2f1c49;
-      --gold: #e6c36a;
-      --text: #f7f2ff;
-      --muted: #cbbde0;
-      --ok: #2e8b57;
-      --bad: #b83b5e;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    header {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--card); padding: 14px; border-radius: 16px;
-      border: 1px solid rgba(230,195,106,.35);
-    }
-    header img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
-    h1 { margin: 0; font-size: 1.25rem; color: var(--gold); }
-    .sub { font-size: .88rem; color: var(--muted); }
-    .cats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px; margin: 14px 0;
-    }
-    button {
-      background: var(--card); color: var(--text);
-      border: 1px solid rgba(230,195,106,.3);
-      border-radius: 12px; padding: 10px 12px; cursor: pointer; font-weight: 600;
-    }
-    button.active, button.primary { background: var(--gold); color: #211334; border-color: var(--gold); }
-    .box {
-      background: var(--card); border-radius: 16px; padding: 16px;
-      border: 1px solid rgba(230,195,106,.25);
-    }
-    .opts { display: grid; gap: 8px; margin: 12px 0; }
-    .opts button { text-align: right; }
-    .opts button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
-    .opts button.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .exp { margin-top: 10px; color: var(--gold); font-size: .95rem; min-height: 1.4em; }
-    input[type="file"] { display: none; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./icons.js"></script>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <img src="./1797683252326.jpg" alt="أيقونة فتشوا الكتب" />
-      <div>
+    <!-- Login Screen -->
+    <section class="auth-screen" id="authScreen">
+      <div class="auth-head">
+        <img src="./1797683252326.jpg" alt="فتشوا الكتب" />
         <h1>فتشوا الكتب</h1>
-        <div class="sub" id="status">7 أقسام • جاهز للعمل</div>
+        <p>سجّلي الدخول بالاسم أو رقم الموبايل وكلمة المرور</p>
       </div>
-    </header>
+      <form id="authForm">
+        <div class="field">
+          <label for="userInput">الاسم أو رقم الموبايل</label>
+          <input id="userInput" type="text" required placeholder="مثال: 011****188 أو اسمك" />
+        </div>
+        <div class="field">
+          <label for="passInput">كلمة المرور</label>
+          <input id="passInput" type="password" required placeholder="••••••••" />
+        </div>
+        <button class="auth-btn" type="submit">دخول إلى التطبيق</button>
+      </form>
+      <div class="auth-note">يتم حفظ تقدمك والعملات والمسابقات والأسئلة المستوردة لكل حساب على جهازك.</div>
+    </section>
 
-    <div class="cats" id="cats"></div>
-
-    <div class="box">
-      <div id="qText" style="font-size:1.1rem;font-weight:700;"></div>
-      <div class="opts" id="opts"></div>
-      <div class="exp" id="exp"></div>
-      <div class="toolbar">
-        <button class="primary" id="nextBtn">السؤال التالي</button>
-        <label class="button" style="display:inline-flex;align-items:center;background:#2f1c49;border:1px solid rgba(230,195,106,.3);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;">
-          + استيراد JSON
-          <input type="file" id="importInput" accept=".json,application/json" />
-        </label>
-        <button id="exportBtn">تصدير نسخة احتياطية</button>
+    <!-- Main App -->
+    <main id="appShell" style="display:none;">
+      <div class="hud">
+        <div class="hud-left">
+          <div class="coin-pill"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-coins"></use></svg><span id="coinCount">1</span><span class="sr-only">Coin</span></div>
+          <button class="icon-btn" id="soundBtn" title="الصوت" aria-label="الصوت" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-volume-2"></use></svg></button>
+        </div>
+        <div class="hud-right">
+          <div class="user-meta">
+            <div class="user-phone" id="hudUser">011****188</div>
+            <div class="user-stats"><span id="hudAnswered">0</span> سؤال مجاب</div>
+          </div>
+          <button class="wallet-badge" id="walletShortcut" title="محفظتي" aria-label="محفظتي"><svg class="ico" aria-hidden="true"><use href="#i-wallet"></use></svg></button>
+        </div>
       </div>
-    </div>
+
+      <div class="contest-banner" id="contestBanner">
+        <span><svg class="ico" aria-hidden="true"><use href="#i-flag-triangle-right"></use></svg><span id="contestBannerText">وضع المسابقة نشط</span></span>
+        <button class="btn sec" id="exitContestBtn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-x"></use></svg>إنهاء المسابقة</button>
+      </div>
+
+      <!-- Tab: Categories -->
+      <section id="tabCategories">
+        <div class="section-banner">
+          <div>
+            <h2>اختاري القسم</h2>
+            <p>الأسئلة بدون وقت افتراضيًا • 1 Coin لكل إجابة صحيحة</p>
+          </div>
+          <div class="bank-box">
+            <span>بنك الأسئلة:</span>
+            <strong id="bankTotal">0</strong>
+          </div>
+        </div>
+        <div class="grid" id="catGrid"></div>
+      </section>
+
+      <!-- Tab: Quiz / Questions -->
+      <section class="panel" id="tabQuiz">
+        <div class="q-header">
+          <strong id="quizCatTitle">الأسئلة</strong>
+          <span class="timer-badge" id="quizTimer">بدون وقت</span>
+        </div>
+        <div class="q-title" id="qText"></div>
+        <div class="opts" id="qOpts"></div>
+        <div class="exp" id="qExp"></div>
+        <div class="toolbar">
+          <button class="btn" id="nextQBtn">السؤال التالي<svg class="ico ico-sm" aria-hidden="true"><use href="#i-arrow-left"></use></svg></button>
+          <label class="btn sec">
+            <svg class="ico ico-sm" aria-hidden="true"><use href="#i-upload"></use></svg>
+            استيراد JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" multiple />
+          </label>
+          <button class="btn sec" id="exportJsonBtn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-download"></use></svg>تصدير نسخة احتياطية</button>
+        </div>
+      </section>
+
+      <!-- Tab: Developer (Contest Builder + Time Per Question) -->
+      <section class="panel" id="tabDev">
+        <h3><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg>أدوات المطور</h3>
+        <div class="dev-grid">
+          <div class="dev-box">
+            <h4><svg class="ico ico-sm" aria-hidden="true"><use href="#i-timer"></use></svg>تحديد الوقت لكل سؤال</h4>
+            <div class="field">
+              <label for="perQuestionTimeInput">المدة بالثواني (0 = بدون وقت)</label>
+              <input id="perQuestionTimeInput" type="number" min="0" max="600" value="0" />
+            </div>
+            <button class="btn primary" id="saveTimeBtn" type="button">حفظ وقت السؤال</button>
+          </div>
+
+          <div class="dev-box">
+            <h4><svg class="ico ico-sm" aria-hidden="true"><use href="#i-trophy"></use></svg>عمل مسابقة</h4>
+            <form id="contestForm">
+              <div class="field">
+                <label for="contestTitle">اسم المسابقة</label>
+                <input id="contestTitle" type="text" required placeholder="مثال: مسابقة الآباء والطقس" />
+              </div>
+              <div class="field">
+                <label for="contestCat">القسم</label>
+                <select id="contestCat">
+                  <option value="all">كل الأقسام</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="contestCount">عدد الأسئلة</label>
+                <input id="contestCount" type="number" min="1" max="100" value="5" required />
+              </div>
+              <div class="field">
+                <label for="contestTime">الوقت لكل سؤال (ثواني، 0 = بدون وقت)</label>
+                <input id="contestTime" type="number" min="0" max="600" value="0" required />
+              </div>
+              <div class="field">
+                <label for="contestReward">مكافأة كل إجابة صحيحة (Coin)</label>
+                <input id="contestReward" type="number" min="1" max="50" value="1" required />
+              </div>
+              <button class="btn" type="submit">إنشاء المسابقة</button>
+            </form>
+          </div>
+        </div>
+
+        <h4 class="section-subtitle">المسابقات المحفوظة</h4>
+        <div id="contestsList"></div>
+      </section>
+
+      <!-- Tab: Leaderboard -->
+      <section class="panel" id="tabLeaders">
+        <h3><svg class="ico" aria-hidden="true"><use href="#i-trophy"></use></svg>المتصدرون</h3>
+        <div id="leadersList"></div>
+      </section>
+
+      <!-- Tab: Wallet -->
+      <section class="panel" id="tabWallet">
+        <h3><svg class="ico" aria-hidden="true"><use href="#i-wallet"></use></svg>محفظتي</h3>
+        <p class="wallet-balance"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-coins"></use></svg><span>الرصيد الحالي: <strong id="walletCoins">1</strong> Coin</span></p>
+        <div id="walletLog" class="wallet-log"></div>
+        <button class="btn sec" id="logoutBtn"><svg class="ico ico-sm ico-flip" aria-hidden="true"><use href="#i-log-out"></use></svg>تسجيل الخروج</button>
+      </section>
+
+      <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+        <button class="nav-btn active" data-tab="categories"><svg class="ico" aria-hidden="true"><use href="#i-house"></use></svg><span>الأقسام</span></button>
+        <button class="nav-btn" data-tab="leaders"><svg class="ico" aria-hidden="true"><use href="#i-trophy"></use></svg><span>المتصدرون</span></button>
+        <button class="nav-btn" data-tab="quiz"><svg class="ico" aria-hidden="true"><use href="#i-circle-help"></use></svg><span>الأسئلة</span></button>
+        <button class="nav-btn" data-tab="dev"><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg><span>المطور</span></button>
+        <button class="nav-btn" data-tab="wallet"><svg class="ico" aria-hidden="true"><use href="#i-wallet"></use></svg><span>محفظتي</span></button>
+      </nav>
+    </main>
   </div>
 
   <script>
-    const STORAGE_KEY = "fattishu_kutub_v5";
     const CATEGORIES = [
-      { id: "riddles", label: "فوازير" },
-      { id: "ot", label: "العهد القديم" },
-      { id: "nt", label: "العهد الجديد" },
-      { id: "coptic", label: "طقس قبطي" },
-      { id: "saints", label: "سير القديسين" },
-      { id: "verses", label: "آيات" },
-      { id: "general", label: "معلومات عامة" }
+      { id: "bible", label: "أسئلة في الكتاب المقدس", icon: "📖", target: 510 },
+      { id: "saints", label: "سير القديسين", icon: "😇", target: 150 },
+      { id: "history", label: "تاريخ الكنيسة", icon: "⛪", target: 150 },
+      { id: "fathers", label: "أقوال الآباء", icon: "📜", target: 150 },
+      { id: "doctrine", label: "العقيدة المسيحية", icon: "✝️", target: 150 },
+      { id: "rites", label: "الطقس الأرثوذكسي", icon: "🕯️", target: 150 },
+      { id: "riddles", label: "الفوازير", icon: "🧩", target: 150 }
     ];
 
-    const DEFAULT_DATA = {
+    const SEED_QUESTIONS = {
+      bible: [
+        { q: "في أي مدينة وُلد السيد المسيح؟", opts: ["الناصرة", "بيت لحم", "أورشليم", "قانا"], ans: 1, exp: "متى 2: 1" },
+        { q: "كم عدد أيام الخليقة في سفر التكوين؟", opts: ["5", "6", "7", "8"], ans: 1, exp: "تكوين 1" }
+      ],
+      saints: [
+        { q: "من هو أبو الرهبان في مصر؟", opts: ["الأنبا أنطونيوس", "الأنبا باخوميوس", "الأنبا شنودة", "الأنبا أبرآم"], ans: 0, exp: "سير القديسين" }
+      ],
+      history: [
+        { q: "في أي مجمع مسكوني تم وضع قانون الإيمان؟", opts: ["نيقية 325م", "القسطنطينية 381م", "أفسس 431م", "خلقيدونية 451م"], ans: 0, exp: "تاريخ الكنيسة" }
+      ],
+      fathers: [
+        { q: "من القائل: «صار الله إنسانًا لكي يصير الإنسان إلهًا بالنعمة»؟", opts: ["القديس أثناسيوس", "القديس يوحنا ذهبي الفم", "القديس باسيليوس", "القديس أغسطينوس"], ans: 0, exp: "تجسد الكلمة" }
+      ],
+      doctrine: [
+        { q: "كم عدد أسفار الكتاب المقدس المتداولة في الكنيسة القبطية؟", opts: ["66", "73", "77", "81"], ans: 1, exp: "العقيدة المسيحية" }
+      ],
+      rites: [
+        { q: "ما اسم الكتاب الذي تُقرأ منه فصول الإنجيل اليومية؟", opts: ["الأجبية", "القطمارس", "السنكسار", "الإبصلمودية"], ans: 1, exp: "الطقس الأرثوذكسي" }
+      ],
       riddles: [
         { q: "ما السفر الذي يبدأ بـ «بولس عبد ليسوع المسيح»؟", opts: ["رومية", "عبرانيين", "يعقوب", "يهوذا"], ans: 0, exp: "رومية 1: 1" },
         { q: "من هو النبي الذي أُرسل إلى السامرة ومملكة إسرائيل الشمالية؟", opts: ["ملاخي", "إيليا", "حجي", "زكريا"], ans: 1, exp: "1 ملوك 17-18" }
-      ],
-      ot: [{ q: "كم عدد أيام الخليقة في سفر التكوين؟", opts: ["5", "6", "7", "8"], ans: 1, exp: "تكوين 1" }],
-      nt: [{ q: "في أي مدينة وُلد السيد المسيح؟", opts: ["الناصرة", "بيت لحم", "أورشليم", "قانا"], ans: 1, exp: "متى 2: 1" }],
-      coptic: [{ q: "ما اسم الكتاب الذي تُقرأ منه فصول الإنجيل اليومية؟", opts: ["الأجبية", "القطمارس", "السنكسار", "الإبصلمودية"], ans: 1, exp: "الطقس القبطي" }],
-      saints: [{ q: "من هو أبو الرهبان في مصر؟", opts: ["الأنبا أنطونيوس", "الأنبا باخوميوس", "الأنبا شنودة", "الأنبا أبرآم"], ans: 0, exp: "التاريخ الكنسي" }],
-      verses: [{ q: "«أنا هو الطريق والحق والحياة» في إنجيل؟", opts: ["متى", "مرقس", "لوقا", "يوحنا"], ans: 3, exp: "يوحنا 14: 6" }],
-      general: [{ q: "كم عدد أسفار الكتاب المقدس المتداولة في الكنيسة؟", opts: ["66", "73", "77", "81"], ans: 1, exp: "القانون الكنسي" }]
+      ]
     };
 
-    function loadData() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved && typeof saved === "object") return saved;
-      } catch (e) {}
-      return structuredClone(DEFAULT_DATA);
-    }
+    const SESSION_KEY = "fatsho_session_v3";
+    const USERS_KEY = "fatsho_users_v3";
 
-    let db = loadData();
-    let currentCat = "riddles";
-    let idx = 0;
+    let currentUser = null;
+    let state = null;
+    let activeCat = "bible";
+    let qIndex = 0;
+    let soundEnabled = true;
+    let timerId = null;
+    let secondsLeft = 0;
+    let activeContest = null;
 
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-
-    function renderCats() {
-      const el = document.getElementById("cats");
-      el.innerHTML = "";
+    function populateContestCategories() {
+      const sel = document.getElementById("contestCat");
+      sel.innerHTML = '<option value="all">كل الأقسام</option>';
       CATEGORIES.forEach(c => {
-        const btn = document.createElement("button");
-        const count = (db[c.id] || []).length;
-        btn.textContent = `${c.label} (${count})`;
-        if (c.id === currentCat) btn.classList.add("active");
-        btn.onclick = () => { currentCat = c.id; idx = 0; render(); };
-        el.appendChild(btn);
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.label;
+        sel.appendChild(opt);
       });
     }
 
-    function render() {
-      renderCats();
-      const list = db[currentCat] || [];
-      const qEl = document.getElementById("qText");
-      const optsEl = document.getElementById("opts");
-      const expEl = document.getElementById("exp");
-      expEl.textContent = "";
-      optsEl.innerHTML = "";
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; }
+    }
+    function saveState() {
+      const users = getUsers();
+      users[currentUser] = state;
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
 
-      if (!list.length) {
-        qEl.textContent = "لا توجد أسئلة في هذا القسم بعد.";
+    function initUserState(username, password) {
+      return {
+        username,
+        passwordHash: btoa(unescape(encodeURIComponent(password))),
+        coins: 1,
+        answered: 0,
+        perQuestionTime: 0,
+        questions: structuredClone(SEED_QUESTIONS),
+        solvedByCat: Object.fromEntries(CATEGORIES.map(c => [c.id, 0])),
+        contests: [],
+        logs: ["تم إنشاء الحساب وبدء الرصيد بـ 1 Coin."]
+      };
+    }
+
+    document.getElementById("authForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("userInput").value.trim();
+      const pass = document.getElementById("passInput").value;
+      if (!user || !pass) return;
+
+      const users = getUsers();
+      const passHash = btoa(unescape(encodeURIComponent(pass)));
+      if (users[user]) {
+        if (users[user].passwordHash !== passHash) {
+          alert("كلمة المرور غير صحيحة لهذا الحساب.");
+          return;
+        }
+        state = users[user];
+        if (typeof state.perQuestionTime !== "number") state.perQuestionTime = 0;
+        if (!Array.isArray(state.contests)) state.contests = [];
+      } else {
+        state = initUserState(user, pass);
+        users[user] = state;
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      }
+
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, currentUser);
+      openApp();
+    });
+
+    function openApp() {
+      populateContestCategories();
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("perQuestionTimeInput").value = state.perQuestionTime || 0;
+      renderHud();
+      renderCategories();
+      renderContests();
+      switchTab("categories");
+    }
+
+    function renderHud() {
+      document.getElementById("hudUser").textContent = currentUser;
+      document.getElementById("hudAnswered").textContent = state.answered;
+      document.getElementById("coinCount").textContent = state.coins;
+      document.getElementById("walletCoins").textContent = state.coins;
+      document.getElementById("walletLog").innerHTML = state.logs.slice(-6).reverse().map(l => `<div>• ${l}</div>`).join("");
+
+      const banner = document.getElementById("contestBanner");
+      if (activeContest) {
+        banner.style.display = "flex";
+        document.getElementById("contestBannerText").textContent =
+          `مسابقة نشطة: ${activeContest.title} (${activeContest.reward} Coin/سؤال)`;
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById("catGrid");
+      grid.innerHTML = "";
+      let totalBank = 0;
+
+      CATEGORIES.forEach(cat => {
+        const bankCount = (state.questions[cat.id] || []).length;
+        totalBank += bankCount;
+        const solved = state.solvedByCat[cat.id] || 0;
+        const pct = Math.min(100, Math.round((solved / cat.target) * 100));
+
+        const card = document.createElement("button");
+        card.className = "cat-card";
+        card.innerHTML = `
+          <div class="cat-icon">${icon(CATEGORY_ICONS[cat.id] || "book-open", "ico-lg")}</div>
+          <div class="cat-name">${cat.label}</div>
+          <div class="cat-row"><span>${pct}%</span><span>${bankCount} سؤال • ${solved} مجاب</span></div>
+          <div class="progress"><div style="width:${pct}%"></div></div>
+        `;
+        card.onclick = () => {
+          activeContest = null;
+          activeCat = cat.id;
+          qIndex = 0;
+          renderHud();
+          switchTab("quiz");
+        };
+        grid.appendChild(card);
+      });
+
+      document.getElementById("bankTotal").textContent = totalBank;
+    }
+
+    function getActiveQuestionList() {
+      if (activeContest) return activeContest.items;
+      return state.questions[activeCat] || [];
+    }
+
+    function getActiveTimeLimit() {
+      if (activeContest) return Number(activeContest.timePerQuestion || 0);
+      return Number(state.perQuestionTime || 0);
+    }
+
+    function setupTimer() {
+      clearInterval(timerId);
+      const limit = getActiveTimeLimit();
+      const badge = document.getElementById("quizTimer");
+      if (!limit || limit <= 0) {
+        badge.textContent = "بدون وقت";
         return;
       }
-      if (idx >= list.length) idx = 0;
-      const item = list[idx];
-      qEl.textContent = `${idx + 1}. ${item.q}`;
-      document.getElementById("status").textContent =
-        `القسم: ${CATEGORIES.find(c => c.id === currentCat).label} • سؤال ${idx + 1} من ${list.length}`;
+      secondsLeft = limit;
+      badge.textContent = `${secondsLeft}s`;
+      timerId = setInterval(() => {
+        secondsLeft--;
+        badge.textContent = `${Math.max(0, secondsLeft)}s`;
+        if (secondsLeft <= 0) {
+          clearInterval(timerId);
+          badge.textContent = "انتهى الوقت";
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const cat = CATEGORIES.find(c => c.id === activeCat);
+      document.getElementById("quizCatTitle").textContent = activeContest
+        ? `مسابقة: ${activeContest.title}`
+        : (cat ? cat.label : "الأسئلة");
+
+      const list = getActiveQuestionList();
+      const qEl = document.getElementById("qText");
+      const optsEl = document.getElementById("qOpts");
+      const expEl = document.getElementById("qExp");
+      optsEl.innerHTML = "";
+      expEl.textContent = "";
+
+      if (!list.length) {
+        clearInterval(timerId);
+        document.getElementById("quizTimer").textContent = "بدون وقت";
+        qEl.textContent = "لا توجد أسئلة في هذا القسم بعد. استخدمي + استيراد JSON.";
+        return;
+      }
+      if (qIndex >= list.length) qIndex = 0;
+      const item = list[qIndex];
+      qEl.textContent = `${qIndex + 1}. ${item.q}`;
+      setupTimer();
 
       item.opts.forEach((opt, i) => {
         const b = document.createElement("button");
+        b.className = "opt";
         b.textContent = opt;
         b.onclick = () => {
+          clearInterval(timerId);
           [...optsEl.children].forEach(x => x.disabled = true);
-          if (i === item.ans) b.classList.add("ok");
-          else {
+          state.answered += 1;
+          const reward = activeContest ? Number(activeContest.reward || 1) : 1;
+          const catKey = item._cat || activeCat;
+
+          if (i === item.ans) {
+            b.classList.add("ok");
+            state.solvedByCat[catKey] = (state.solvedByCat[catKey] || 0) + 1;
+            state.coins += reward;
+            state.logs.push(`+${reward} Coin في ${activeContest ? activeContest.title : (cat ? cat.label : "الأسئلة")}`);
+          } else {
             b.classList.add("bad");
             if (optsEl.children[item.ans]) optsEl.children[item.ans].classList.add("ok");
           }
           expEl.textContent = item.exp ? `المرجع: ${item.exp}` : "";
+          saveState();
+          renderHud();
+          renderCategories();
         };
         optsEl.appendChild(b);
       });
     }
 
-    document.getElementById("nextBtn").onclick = () => { idx++; render(); };
-
-    document.getElementById("importInput").onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (Array.isArray(parsed)) {
-          db[currentCat] = (db[currentCat] || []).concat(parsed);
-        } else if (parsed && typeof parsed === "object") {
-          for (const k of Object.keys(parsed)) {
-            if (Array.isArray(parsed[k])) {
-              db[k] = (db[k] || []).concat(parsed[k]);
-            }
-          }
-        }
-        saveData();
-        render();
-        alert("تم استيراد الأسئلة بنجاح.");
-      } catch (err) {
-        alert("تعذر قراءة ملف JSON.");
+    function renderContests() {
+      const box = document.getElementById("contestsList");
+      if (!state.contests.length) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:.9rem;">لا توجد مسابقات محفوظة بعد.</div>';
+        return;
       }
-      e.target.value = "";
+      box.innerHTML = state.contests.map((c, idx) => `
+        <div class="contest-card">
+          <div>
+            <div>${c.title}</div>
+            <div style="font-size:.8rem;color:var(--muted);">
+              ${c.items.length} سؤال • ${c.timePerQuestion > 0 ? c.timePerQuestion + " ث/سؤال" : "بدون وقت"} • ${c.reward} Coin
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn primary" onclick="startContest(${idx})">تشغيل</button>
+            <button class="btn sec" onclick="deleteContest(${idx})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.startContest = function(idx) {
+      const contest = state.contests[idx];
+      if (!contest) return;
+      activeContest = contest;
+      qIndex = 0;
+      renderHud();
+      switchTab("quiz");
     };
 
-    document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+    window.deleteContest = function(idx) {
+      if (activeContest && state.contests[idx] && activeContest.id === state.contests[idx].id) {
+        activeContest = null;
+      }
+      state.contests.splice(idx, 1);
+      saveState();
+      renderContests();
+      renderHud();
+    };
+
+    document.getElementById("saveTimeBtn").addEventListener("click", () => {
+      const val = Math.max(0, parseInt(document.getElementById("perQuestionTimeInput").value || "0", 10));
+      state.perQuestionTime = val;
+      state.logs.push(val > 0 ? `تم ضبط وقت السؤال على ${val} ثانية.` : "تم إلغاء الوقت الافتراضي للأسئلة.");
+      saveState();
+      renderHud();
+      alert(val > 0 ? `تم حفظ وقت السؤال: ${val} ثانية.` : "تم ضبط الأسئلة لتكون بدون وقت.");
+    });
+
+    document.getElementById("contestForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("contestTitle").value.trim();
+      const catId = document.getElementById("contestCat").value;
+      const count = Math.max(1, parseInt(document.getElementById("contestCount").value || "5", 10));
+      const timePerQuestion = Math.max(0, parseInt(document.getElementById("contestTime").value || "0", 10));
+      const reward = Math.max(1, parseInt(document.getElementById("contestReward").value || "1", 10));
+
+      let pool = [];
+      if (catId === "all") {
+        CATEGORIES.forEach(c => {
+          (state.questions[c.id] || []).forEach(q => pool.push({ ...q, _cat: c.id }));
+        });
+      } else {
+        pool = (state.questions[catId] || []).map(q => ({ ...q, _cat: catId }));
+      }
+
+      if (!pool.length) {
+        alert("لا توجد أسئلة كافية في القسم المختار لإنشاء المسابقة.");
+        return;
+      }
+
+      const items = pool.slice(0, count);
+      const contest = {
+        id: Date.now(),
+        title,
+        catId,
+        timePerQuestion,
+        reward,
+        items
+      };
+      state.contests.unshift(contest);
+      state.logs.push(`تم إنشاء مسابقة «${title}».`);
+      saveState();
+      renderContests();
+      renderHud();
+      e.target.reset();
+      document.getElementById("contestCount").value = "5";
+      document.getElementById("contestTime").value = "0";
+      document.getElementById("contestReward").value = "1";
+      alert("تم إنشاء المسابقة وحفظها بنجاح.");
+    });
+
+    document.getElementById("exitContestBtn").addEventListener("click", () => {
+      activeContest = null;
+      qIndex = 0;
+      renderHud();
+      renderQuestion();
+    });
+
+    function renderLeaders() {
+      const users = Object.values(getUsers()).sort((a, b) => (b.coins || 0) - (a.coins || 0));
+      const box = document.getElementById("leadersList");
+      box.innerHTML = users.map((u, idx) => `
+        <div class="leader-row">
+          <span>#${idx + 1} ${u.username}</span>
+          <span>${icon("coins", "ico-sm")} ${u.coins} • ${u.answered} سؤال</span>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("tabCategories").style.display = tab === "categories" ? "block" : "none";
+      document.getElementById("tabQuiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("tabDev").classList.toggle("active", tab === "dev");
+      document.getElementById("tabLeaders").classList.toggle("active", tab === "leaders");
+      document.getElementById("tabWallet").classList.toggle("active", tab === "wallet");
+      if (tab !== "quiz") clearInterval(timerId);
+      if (tab === "quiz") renderQuestion();
+      if (tab === "dev") renderContests();
+      if (tab === "leaders") renderLeaders();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("walletShortcut").addEventListener("click", () => switchTab("wallet"));
+    document.getElementById("nextQBtn").addEventListener("click", () => { qIndex++; renderQuestion(); });
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      const soundBtn = document.getElementById("soundBtn");
+      soundBtn.innerHTML = icon(soundEnabled ? "volume-2" : "volume-x");
+      soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      let added = 0;
+      for (const file of files) {
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (Array.isArray(parsed)) {
+            state.questions[activeCat] = (state.questions[activeCat] || []).concat(parsed);
+            added += parsed.length;
+          } else if (parsed && typeof parsed === "object") {
+            for (const k of Object.keys(parsed)) {
+              if (state.questions[k] && Array.isArray(parsed[k])) {
+                state.questions[k] = state.questions[k].concat(parsed[k]);
+                added += parsed[k].length;
+              }
+            }
+          }
+        } catch {}
+      }
+      saveState();
+      renderCategories();
+      renderQuestion();
+      alert(added ? `تم استيراد ${added} سؤال بنجاح.` : "تعذر قراءة ملف JSON.");
+      e.target.value = "";
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.questions, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "fattishu-al-kutub-backup.json";
       a.click();
       URL.revokeObjectURL(url);
-    };
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      clearInterval(timerId);
+      localStorage.removeItem(SESSION_KEY);
+      location.reload();
+    });
+
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    const allUsers = getUsers();
+    if (savedSession && allUsers[savedSession]) {
+      currentUser = savedSession;
+      state = allUsers[savedSession];
+      if (typeof state.perQuestionTime !== "number") state.perQuestionTime = 0;
+      if (!Array.isArray(state.contests)) state.contests = [];
+      openApp();
+    }
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
-    render();
   </script>
 </body>
 </html>

@@ -182,6 +182,49 @@
     }
     input[type="file"] { display: none; }
 
+    /* Contest play */
+    .q-progress { font-size: .85rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .timer-badge.low { background: var(--bad); color: #fff; }
+    .timer-track {
+      display: none; height: 6px; border-radius: 999px; background: var(--border);
+      overflow: hidden; margin-top: 10px;
+    }
+    .timer-track.show { display: block; }
+    .timer-track > div {
+      height: 100%; width: 100%; background: var(--primary); border-radius: 999px;
+      transition: width .25s linear;
+    }
+    .timer-track.low > div { background: var(--bad); }
+    .result-head { text-align: center; padding: 4px 0 16px; }
+    .result-head h3 { margin: 0; font-size: 1.1rem; text-wrap: balance; }
+    .result-score {
+      margin: 10px 0 2px; font-size: 2.8rem; font-weight: 900; line-height: 1.2; color: var(--primary);
+    }
+    .result-verdict { margin: 0; color: var(--muted); font-weight: 700; }
+    .result-stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px;
+    }
+    .result-stat {
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px;
+      text-align: center; background: #f9fafb;
+    }
+    .result-stat dt { font-size: .8rem; color: var(--muted); font-weight: 700; }
+    .result-stat dd { margin: 4px 0 0; font-size: 1.1rem; font-weight: 900; }
+    .review-title { margin: 0 0 8px; font-size: 1rem; }
+    .review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .review-item {
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+      background: #f9fafb; display: grid; gap: 4px; font-size: .92rem; line-height: 1.5;
+    }
+    .review-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-weight: 800; }
+    .review-meta { color: var(--muted); font-size: .85rem; }
+    .tag {
+      flex-shrink: 0; border-radius: 999px; padding: 2px 10px; font-size: .78rem; font-weight: 800;
+      background: var(--border); color: var(--text);
+    }
+    .tag.ok { background: var(--ok); color: #fff; }
+    .tag.bad { background: var(--bad); color: #fff; }
+
     /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -262,12 +305,16 @@
       <!-- Tab: Quiz / Questions -->
       <section class="panel" id="tabQuiz">
         <div class="q-header">
-          <strong id="quizCatTitle">الأسئلة</strong>
-          <span class="timer-badge" id="quizTimer">بدون وقت</span>
+          <div>
+            <strong id="quizCatTitle">الأسئلة</strong>
+            <div class="q-progress" id="quizProgress"></div>
+          </div>
+          <span class="timer-badge" id="quizTimer" role="timer">بدون وقت</span>
         </div>
+        <div class="timer-track" id="timerTrack" aria-hidden="true"><div id="timerFill"></div></div>
         <div class="q-title" id="qText"></div>
         <div class="opts" id="qOpts"></div>
-        <div class="exp" id="qExp"></div>
+        <div class="exp" id="qExp" aria-live="polite"></div>
         <div class="toolbar">
           <button class="btn" id="nextQBtn">السؤال التالي</button>
           <label class="btn sec">
@@ -275,6 +322,22 @@
             <input type="file" id="importJsonInput" accept=".json,application/json" multiple />
           </label>
           <button class="btn sec" id="exportJsonBtn">تصدير نسخة احتياطية</button>
+        </div>
+      </section>
+
+      <!-- Contest Results -->
+      <section class="panel" id="tabResults" aria-labelledby="resultTitle">
+        <div class="result-head">
+          <h3 id="resultTitle"></h3>
+          <p class="result-score" id="resultScore" dir="ltr"></p>
+          <p class="result-verdict" id="resultVerdict"></p>
+        </div>
+        <dl class="result-stats" id="resultStats"></dl>
+        <h4 class="review-title">مراجعة الإجابات</h4>
+        <ol class="review-list" id="reviewList"></ol>
+        <div class="toolbar">
+          <button class="btn primary" id="retryContestBtn" type="button">إعادة المسابقة</button>
+          <button class="btn sec" id="backToContestsBtn" type="button">العودة للمسابقات</button>
         </div>
       </section>
 
@@ -397,6 +460,8 @@
     let timerId = null;
     let secondsLeft = 0;
     let activeContest = null;
+    let contestRun = null;
+    let lastResult = null;
 
     function populateContestCategories() {
       const sel = document.getElementById("contestCat");
@@ -508,6 +573,7 @@
         `;
         card.onclick = () => {
           activeContest = null;
+          contestRun = null;
           activeCat = cat.id;
           qIndex = 0;
           renderHud();
@@ -529,25 +595,76 @@
       return Number(state.perQuestionTime || 0);
     }
 
-    function setupTimer() {
+    function stopTimer() {
       clearInterval(timerId);
-      const limit = getActiveTimeLimit();
+      timerId = null;
+    }
+
+    function setTimerUi(text, { show = false, low = false, fraction = 1 } = {}) {
       const badge = document.getElementById("quizTimer");
+      const track = document.getElementById("timerTrack");
+      badge.textContent = text;
+      badge.classList.toggle("low", low);
+      track.classList.toggle("show", show);
+      track.classList.toggle("low", low);
+      document.getElementById("timerFill").style.width = `${Math.max(0, Math.min(1, fraction)) * 100}%`;
+    }
+
+    // Deadline-based so the countdown stays accurate and keeps running while the user is on another tab.
+    function setupTimer(remainingMs, onExpire) {
+      stopTimer();
+      const limit = getActiveTimeLimit();
       if (!limit || limit <= 0) {
-        badge.textContent = "بدون وقت";
+        setTimerUi("بدون وقت");
         return;
       }
-      secondsLeft = limit;
-      badge.textContent = `${secondsLeft}s`;
-      timerId = setInterval(() => {
-        secondsLeft--;
-        badge.textContent = `${Math.max(0, secondsLeft)}s`;
-        if (secondsLeft <= 0) {
-          clearInterval(timerId);
-          badge.textContent = "انتهى الوقت";
+      const deadline = Date.now() + remainingMs;
+      const tick = () => {
+        const left = deadline - Date.now();
+        if (left <= 0) {
+          stopTimer();
+          setTimerUi("انتهى الوقت", { show: true, low: true, fraction: 0 });
+          onExpire();
+          return;
         }
-      }, 1000);
+        const secs = Math.ceil(left / 1000);
+        setTimerUi(`${secs}s`, {
+          show: true,
+          low: secs <= Math.max(3, Math.ceil(limit * 0.25)),
+          fraction: left / (limit * 1000)
+        });
+      };
+      tick();
+      if (deadline > Date.now()) timerId = setInterval(tick, 250);
     }
+
+    function contestScore() {
+      return contestRun ? contestRun.records.filter(r => r && r.status === "correct").length : 0;
+    }
+
+    function renderContestProgress() {
+      const el = document.getElementById("quizProgress");
+      const nextBtn = document.getElementById("nextQBtn");
+      if (!activeContest) {
+        el.textContent = "";
+        nextBtn.textContent = "السؤال التالي";
+        return;
+      }
+      const total = activeContest.items.length;
+      el.textContent = `سؤال ${Math.min(qIndex + 1, total)} من ${total} • النتيجة ${contestScore()}`;
+      nextBtn.textContent = qIndex >= total - 1 ? "عرض النتيجة" : "السؤال التالي";
+    }
+
+    function recordContestAnswer(status, chosen, coins) {
+      if (!contestRun) return;
+      const shownAt = contestRun.shownAt[qIndex] ?? Date.now();
+      const limitMs = getActiveTimeLimit() * 1000;
+      const ms = status === "timeout" ? limitMs : Date.now() - shownAt;
+      contestRun.records[qIndex] = { status, chosen, coins, ms: limitMs ? Math.min(ms, limitMs) : ms };
+      renderContestProgress();
+    }
+
+    const STATUS_TEXT = { correct: "صحيحة", wrong: "خاطئة", timeout: "انتهى الوقت", skipped: "بدون إجابة" };
 
     function renderQuestion() {
       const cat = CATEGORIES.find(c => c.id === activeCat);
@@ -563,43 +680,211 @@
       expEl.textContent = "";
 
       if (!list.length) {
-        clearInterval(timerId);
-        document.getElementById("quizTimer").textContent = "بدون وقت";
+        stopTimer();
+        setTimerUi("بدون وقت");
+        renderContestProgress();
         qEl.textContent = "لا توجد أسئلة في هذا القسم بعد. استخدمي + استيراد JSON.";
+        return;
+      }
+      if (activeContest && qIndex >= list.length) {
+        finishContest();
         return;
       }
       if (qIndex >= list.length) qIndex = 0;
       const item = list[qIndex];
       qEl.textContent = `${qIndex + 1}. ${item.q}`;
-      setupTimer();
+      renderContestProgress();
 
-      item.opts.forEach((opt, i) => {
+      const reference = item.exp ? `المرجع: ${item.exp}` : "";
+      const buttons = item.opts.map((opt, i) => {
         const b = document.createElement("button");
         b.className = "opt";
         b.textContent = opt;
-        b.onclick = () => {
-          clearInterval(timerId);
-          [...optsEl.children].forEach(x => x.disabled = true);
-          state.answered += 1;
-          const reward = activeContest ? Number(activeContest.reward || 1) : 1;
-          const catKey = item._cat || activeCat;
-
-          if (i === item.ans) {
-            b.classList.add("ok");
-            state.solvedByCat[catKey] = (state.solvedByCat[catKey] || 0) + 1;
-            state.coins += reward;
-            state.logs.push(`+${reward} Coin في ${activeContest ? activeContest.title : (cat ? cat.label : "الأسئلة")}`);
-          } else {
-            b.classList.add("bad");
-            if (optsEl.children[item.ans]) optsEl.children[item.ans].classList.add("ok");
-          }
-          expEl.textContent = item.exp ? `المرجع: ${item.exp}` : "";
-          saveState();
-          renderHud();
-          renderCategories();
-        };
+        b.onclick = () => answer(i);
         optsEl.appendChild(b);
+        return b;
       });
+
+      const lock = (chosen) => {
+        buttons.forEach(x => x.disabled = true);
+        if (chosen !== null && chosen !== item.ans && buttons[chosen]) buttons[chosen].classList.add("bad");
+        if (buttons[item.ans]) buttons[item.ans].classList.add("ok");
+      };
+
+      const existing = activeContest && contestRun ? contestRun.records[qIndex] : null;
+      if (existing) {
+        stopTimer();
+        lock(existing.chosen);
+        setTimerUi(STATUS_TEXT[existing.status], { low: existing.status !== "correct" });
+        expEl.textContent = reference;
+        return;
+      }
+
+      function answer(i) {
+        stopTimer();
+        lock(i);
+        state.answered += 1;
+        const reward = activeContest ? Number(activeContest.reward || 1) : 1;
+        const catKey = item._cat || activeCat;
+        const correct = i === item.ans;
+
+        if (correct) {
+          state.solvedByCat[catKey] = (state.solvedByCat[catKey] || 0) + 1;
+          state.coins += reward;
+          state.logs.push(`+${reward} Coin في ${activeContest ? activeContest.title : (cat ? cat.label : "الأسئلة")}`);
+        }
+        if (activeContest) recordContestAnswer(correct ? "correct" : "wrong", i, correct ? reward : 0);
+        expEl.textContent = reference;
+        saveState();
+        renderHud();
+        renderCategories();
+      }
+
+      const limitMs = getActiveTimeLimit() * 1000;
+      let remainingMs = limitMs;
+      if (activeContest && contestRun) {
+        if (contestRun.shownAt[qIndex] == null) {
+          contestRun.shownAt[qIndex] = Date.now();
+          contestRun.deadlines[qIndex] = Date.now() + limitMs;
+        }
+        remainingMs = contestRun.deadlines[qIndex] - Date.now();
+      }
+
+      setupTimer(remainingMs, () => {
+        lock(null);
+        const right = item.opts[item.ans] ?? "";
+        expEl.textContent = `انتهى الوقت! الإجابة الصحيحة: ${right}${reference ? " • " + reference : ""}`;
+        if (activeContest) recordContestAnswer("timeout", null, 0);
+      });
+    }
+
+    function formatDuration(ms) {
+      const secs = ms / 1000;
+      if (secs < 60) return `${secs.toFixed(1)} ث`;
+      const m = Math.floor(secs / 60);
+      const s = Math.round(secs % 60);
+      return `${m}:${String(s).padStart(2, "0")} د`;
+    }
+
+    function verdictFor(pct) {
+      if (pct >= 90) return "ممتاز! أداء رائع";
+      if (pct >= 70) return "جيد جدًا، أحسنتِ";
+      if (pct >= 50) return "جيد، استمري في التفتيش";
+      return "حاولي مرة أخرى، ستتحسن نتيجتك";
+    }
+
+    function finishContest() {
+      if (!activeContest) return;
+      stopTimer();
+      const contest = activeContest;
+      const run = contestRun || { records: [] };
+      const records = contest.items.map((_, i) => run.records[i] || { status: "skipped", chosen: null, coins: 0, ms: 0 });
+      const total = records.length;
+      const correct = records.filter(r => r.status === "correct").length;
+      const result = {
+        contestId: contest.id,
+        title: contest.title,
+        items: contest.items,
+        records,
+        total,
+        correct,
+        wrong: records.filter(r => r.status === "wrong").length,
+        unanswered: records.filter(r => r.status === "timeout" || r.status === "skipped").length,
+        coins: records.reduce((sum, r) => sum + (r.coins || 0), 0),
+        totalMs: records.reduce((sum, r) => sum + (r.ms || 0), 0)
+      };
+
+      const stored = state.contests.find(c => c.id === contest.id);
+      if (stored) {
+        const summary = { correct, total, at: Date.now() };
+        stored.lastScore = summary;
+        if (!stored.bestScore || correct / total > stored.bestScore.correct / stored.bestScore.total) {
+          stored.bestScore = summary;
+        }
+      }
+      state.logs.push(`أنهيتِ مسابقة «${contest.title}»: ${correct}/${total}`);
+      saveState();
+
+      lastResult = result;
+      activeContest = null;
+      contestRun = null;
+      qIndex = 0;
+      renderHud();
+      renderContests();
+      renderResults();
+      switchTab("results");
+    }
+
+    function renderResults() {
+      const r = lastResult;
+      if (!r) return;
+      const pct = r.total ? Math.round((r.correct / r.total) * 100) : 0;
+      document.getElementById("resultTitle").textContent = `نتيجة مسابقة: ${r.title}`;
+      document.getElementById("resultScore").textContent = `${r.correct} / ${r.total}`;
+      document.getElementById("resultVerdict").textContent = `${pct}% • ${verdictFor(pct)}`;
+
+      const answeredCount = r.total - r.records.filter(x => x.status === "skipped").length;
+      const stats = [
+        ["صحيحة", r.correct],
+        ["خاطئة", r.wrong],
+        ["بدون إجابة", r.unanswered],
+        ["Coin مكتسبة", `+${r.coins}`],
+        ["الوقت الكلي", formatDuration(r.totalMs)],
+        ["متوسط السؤال", formatDuration(answeredCount ? r.totalMs / answeredCount : 0)]
+      ];
+      const statsEl = document.getElementById("resultStats");
+      statsEl.innerHTML = "";
+      stats.forEach(([label, value]) => {
+        const wrap = document.createElement("div");
+        wrap.className = "result-stat";
+        const dt = document.createElement("dt");
+        dt.textContent = label;
+        const dd = document.createElement("dd");
+        dd.textContent = value;
+        wrap.append(dt, dd);
+        statsEl.appendChild(wrap);
+      });
+
+      const listEl = document.getElementById("reviewList");
+      listEl.innerHTML = "";
+      r.items.forEach((item, i) => {
+        const rec = r.records[i];
+        const li = document.createElement("li");
+        li.className = "review-item";
+
+        const top = document.createElement("div");
+        top.className = "review-top";
+        const q = document.createElement("span");
+        q.textContent = `${i + 1}. ${item.q}`;
+        const tag = document.createElement("span");
+        tag.className = `tag ${rec.status === "correct" ? "ok" : rec.status === "wrong" ? "bad" : ""}`;
+        tag.textContent = STATUS_TEXT[rec.status];
+        top.append(q, tag);
+        li.appendChild(top);
+
+        if (rec.status === "wrong") {
+          const yours = document.createElement("div");
+          yours.textContent = `إجابتك: ${item.opts[rec.chosen] ?? ""}`;
+          li.appendChild(yours);
+        }
+        const right = document.createElement("div");
+        right.textContent = `الإجابة الصحيحة: ${item.opts[item.ans] ?? ""}`;
+        li.appendChild(right);
+
+        const parts = [];
+        if (rec.status !== "skipped") parts.push(`الوقت: ${formatDuration(rec.ms)}`);
+        if (item.exp) parts.push(`المرجع: ${item.exp}`);
+        if (parts.length) {
+          const meta = document.createElement("div");
+          meta.className = "review-meta";
+          meta.textContent = parts.join(" • ");
+          li.appendChild(meta);
+        }
+
+        listEl.appendChild(li);
+      });
+
+      document.getElementById("retryContestBtn").hidden = !state.contests.some(c => c.id === r.contestId);
     }
 
     function renderContests() {
@@ -613,7 +898,7 @@
           <div>
             <div>${c.title}</div>
             <div style="font-size:.8rem;color:var(--muted);">
-              ${c.items.length} سؤال • ${c.timePerQuestion > 0 ? c.timePerQuestion + " ث/سؤال" : "بدون وقت"} • ${c.reward} Coin
+              ${c.items.length} سؤال • ${c.timePerQuestion > 0 ? c.timePerQuestion + " ث/سؤال" : "بدون وقت"} • ${c.reward} Coin${c.bestScore ? ` • أفضل نتيجة ${c.bestScore.correct}/${c.bestScore.total}` : ""}
             </div>
           </div>
           <div style="display:flex;gap:6px;">
@@ -628,6 +913,7 @@
       const contest = state.contests[idx];
       if (!contest) return;
       activeContest = contest;
+      contestRun = { contestId: contest.id, startedAt: Date.now(), records: [], shownAt: [], deadlines: [] };
       qIndex = 0;
       renderHud();
       switchTab("quiz");
@@ -636,6 +922,8 @@
     window.deleteContest = function(idx) {
       if (activeContest && state.contests[idx] && activeContest.id === state.contests[idx].id) {
         activeContest = null;
+        contestRun = null;
+        stopTimer();
       }
       state.contests.splice(idx, 1);
       saveState();
@@ -696,11 +984,25 @@
     });
 
     document.getElementById("exitContestBtn").addEventListener("click", () => {
+      if (activeContest && contestRun && contestRun.records.some(Boolean)) {
+        if (!confirm("إنهاء المسابقة الآن وعرض نتيجتك حتى هذه النقطة؟")) return;
+        finishContest();
+        return;
+      }
+      stopTimer();
       activeContest = null;
+      contestRun = null;
       qIndex = 0;
       renderHud();
       renderQuestion();
     });
+
+    document.getElementById("retryContestBtn").addEventListener("click", () => {
+      if (!lastResult) return;
+      const idx = state.contests.findIndex(c => c.id === lastResult.contestId);
+      if (idx >= 0) startContest(idx);
+    });
+    document.getElementById("backToContestsBtn").addEventListener("click", () => switchTab("dev"));
 
     function renderLeaders() {
       const users = Object.values(getUsers()).sort((a, b) => (b.coins || 0) - (a.coins || 0));
@@ -714,13 +1016,15 @@
     }
 
     function switchTab(tab) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const navTab = tab === "results" ? "quiz" : tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === navTab));
       document.getElementById("tabCategories").style.display = tab === "categories" ? "block" : "none";
       document.getElementById("tabQuiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("tabResults").classList.toggle("active", tab === "results");
       document.getElementById("tabDev").classList.toggle("active", tab === "dev");
       document.getElementById("tabLeaders").classList.toggle("active", tab === "leaders");
       document.getElementById("tabWallet").classList.toggle("active", tab === "wallet");
-      if (tab !== "quiz") clearInterval(timerId);
+      if (tab !== "quiz") stopTimer();
       if (tab === "quiz") renderQuestion();
       if (tab === "dev") renderContests();
       if (tab === "leaders") renderLeaders();
@@ -728,7 +1032,18 @@
 
     document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.getElementById("walletShortcut").addEventListener("click", () => switchTab("wallet"));
-    document.getElementById("nextQBtn").addEventListener("click", () => { qIndex++; renderQuestion(); });
+    document.getElementById("nextQBtn").addEventListener("click", () => {
+      if (activeContest && contestRun) {
+        if (!contestRun.records[qIndex]) recordContestAnswer("skipped", null, 0);
+        stopTimer();
+        if (qIndex >= activeContest.items.length - 1) {
+          finishContest();
+          return;
+        }
+      }
+      qIndex++;
+      renderQuestion();
+    });
     document.getElementById("soundBtn").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";

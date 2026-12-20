@@ -674,9 +674,7 @@
         loginPage.hidden = true;
         const phoneElement = document.querySelector('.user-phone');
         if (phoneElement) phoneElement.textContent = account.identifier;
-        setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('app-unlocked'));
-        }, 0);
+        window.dispatchEvent(new CustomEvent('app-unlocked'));
       }
 
       try {
@@ -20725,6 +20723,9 @@
     }
 
     window.addEventListener('app-unlocked', tryPlayMusic);
+    document.addEventListener('pointerdown', () => {
+      if (!document.body.classList.contains('login-required')) tryPlayMusic();
+    }, { once: true });
     let timerId = null;
     let timeLeft = 10;
     let activeSec = null;

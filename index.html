@@ -651,6 +651,7 @@
       <button class="nav-btn" data-view="viewDeveloper" type="button"><span>🛠️</span><span>المطور</span></button>
     </div>
   </nav>
+  <audio id="bgMusic" src="./audio/ambient.mp3" loop preload="auto"></audio>
 
   <script>
     (function () {
@@ -673,6 +674,9 @@
         loginPage.hidden = true;
         const phoneElement = document.querySelector('.user-phone');
         if (phoneElement) phoneElement.textContent = account.identifier;
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('app-unlocked'));
+        }, 0);
       }
 
       try {
@@ -20697,7 +20701,30 @@
     const STORAGE_KEY = 'fatsho_state_v1';
     const CUSTOM_QUIZZES_KEY = 'fatsho_custom_quizzes_v1';
     const DEVELOPER_QUIZZES_KEY = 'fatsho_developer_quizzes_v1';
-    let soundOn = true;
+    const bgMusic = document.getElementById('bgMusic');
+    const AUDIO_PREFS_KEY = 'fattesho_audio_prefs';
+    let soundOn = (() => {
+      try {
+        const prefs = JSON.parse(localStorage.getItem(AUDIO_PREFS_KEY) || '{}');
+        return prefs.muted !== true;
+      } catch (_) {
+        return true;
+      }
+    })();
+    bgMusic.muted = !soundOn;
+    const soundBtn = document.getElementById('soundBtn');
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+
+    function tryPlayMusic() {
+      if (!soundOn) return;
+      bgMusic.play().catch(() => {});
+    }
+
+    function saveAudioPrefs() {
+      localStorage.setItem(AUDIO_PREFS_KEY, JSON.stringify({ muted: !soundOn }));
+    }
+
+    window.addEventListener('app-unlocked', tryPlayMusic);
     let timerId = null;
     let timeLeft = 10;
     let activeSec = null;
@@ -21296,7 +21323,10 @@
 
     document.getElementById('soundBtn').addEventListener('click', (e) => {
       soundOn = !soundOn;
+      bgMusic.muted = !soundOn;
+      saveAudioPrefs();
       e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) tryPlayMusic();
     });
 
     document.getElementById('resetProgressBtn').addEventListener('click', () => {

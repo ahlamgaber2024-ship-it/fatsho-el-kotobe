@@ -1,19 +1,26 @@
-const CACHE_NAME = 'fattishu-al-kutub-v12';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './fathers-1.html',
-  './fathers-2.html',
-  './fathers-3.html',
-  './fathers_quotes_40.json'
+const CACHE_NAME = 'fattesho-el-kotob-v5';
+const ASSETS_TO_CACHE = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/supabase-config.js',
+  '/dev-tab.html',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/audio/ambient.wav',
+  '/bible_questions_31.json',
+  '/saints_questions_40.json',
+  '/fathers_quotes_40.json',
+  '/riddles_part_1.json',
+  '/riddles_part_2.json',
+  '/fathers-1.html',
+  '/fathers-2.html',
+  '/fathers-3.html'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -28,27 +35,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
-
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return response;
-      });
-    })
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
 });

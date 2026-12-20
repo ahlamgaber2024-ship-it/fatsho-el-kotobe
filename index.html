@@ -20748,6 +20748,7 @@
     let timeLeft = 10;
     let activeSec = null;
     let activeIdx = 0;
+    let activeSectionQuestions = null;
     let selectedKeys = new Set();
     let customQuizQueue = null;
 
@@ -20991,6 +20992,33 @@
       notice.style.display = 'block';
     }
 
+    function shuffleArray(items) {
+      const shuffled = Array.isArray(items) ? items.slice() : [];
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function shuffleQuestionOptions(question) {
+      if (!question || !Array.isArray(question.options) || question.options.length < 2) return question;
+      const options = question.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === question.answer
+      }));
+      const shuffled = shuffleArray(options);
+      return {
+        ...question,
+        options: shuffled.map((option) => option.text),
+        answer: shuffled.findIndex((option) => option.isCorrect)
+      };
+    }
+
+    function shuffleQuestions(questions) {
+      return shuffleArray(questions).map(shuffleQuestionOptions);
+    }
+
     function createDeveloperQuiz(event) {
       event.preventDefault();
       const categoryId = document.getElementById('developerQuizCategory').value;
@@ -21012,11 +21040,7 @@
         return;
       }
 
-      const questions = available.slice();
-      for (let i = questions.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [questions[i], questions[j]] = [questions[j], questions[i]];
-      }
+      const questions = shuffleArray(available);
       const category = SECTIONS.find((sec) => sec.id === categoryId);
       const quiz = {
         id: `developer_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -21138,11 +21162,12 @@
     function runCustomQuiz(quiz) {
       customQuizQueue = {
         title: quiz.title,
-        questions: quiz.questions,
+        questions: shuffleQuestions(quiz.questions),
         timerSec: Number.isInteger(Number(quiz.timerSec)) ? Number(quiz.timerSec) : null,
         rewardCoins: quiz.developerQuiz ? quiz.rewardCoins : 1,
         developerQuiz: quiz.developerQuiz === true
       };
+      activeSectionQuestions = null;
       activeSec = { id: 'custom', title: quiz.title };
       activeIdx = 0;
       document.getElementById('quizSectionName').textContent = `🎯 ${quiz.title}`;
@@ -21174,6 +21199,7 @@
     function startSection(sec) {
       customQuizQueue = null;
       activeSec = sec;
+      activeSectionQuestions = shuffleQuestions(QUESTION_BANK[sec.id] || []);
       activeIdx = 0;
       document.getElementById('quizSectionName').textContent = sec.title;
       switchView('viewQuiz');
@@ -21245,7 +21271,11 @@
           restartButton.className = 'btn primary';
           restartButton.type = 'button';
           restartButton.textContent = 'إعادة المسابقة';
-          restartButton.addEventListener('click', () => { activeIdx = 0; renderQuestion(); });
+          restartButton.addEventListener('click', () => {
+            customQuizQueue.questions = shuffleQuestions(customQuizQueue.questions);
+            activeIdx = 0;
+            renderQuestion();
+          });
           body.append(message, restartButton);
           return;
         }
@@ -21289,7 +21319,7 @@
         return;
       }
 
-      const list = QUESTION_BANK[activeSec.id] || [];
+      const list = activeSectionQuestions || QUESTION_BANK[activeSec.id] || [];
       if (!list.length) {
         clearInterval(timerId);
         document.getElementById('timerText').textContent = state.timerMode === 'unlimited' ? '∞ بدون وقت' : `${state.secondsPerQuestion}s`;

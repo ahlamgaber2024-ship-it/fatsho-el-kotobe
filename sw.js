@@ -1,10 +1,14 @@
-const CACHE_NAME = 'fattishu-al-kutub-v8';
+const CACHE_NAME = 'fattishu-al-kutub-v9';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './fathers-1.html',
+  './fathers-2.html',
+  './fathers-3.html',
+  './fathers_quotes_40.json'
 ];
 
 self.addEventListener('install', (event) => {

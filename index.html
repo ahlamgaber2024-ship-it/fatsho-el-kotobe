@@ -571,6 +571,9 @@
         <label class="field-label" for="customQuizTitle">اسم المسابقة</label>
         <input id="customQuizTitle" class="text-input" type="text" placeholder="مثال: مسابقة الشباب الأسبوعية" />
 
+        <label class="field-label" for="customQuizTimer">الوقت لكل سؤال (ثوانٍ، 0 = بدون وقت)</label>
+        <input id="customQuizTimer" class="text-input" type="number" min="0" max="3600" value="30" />
+
         <div class="filter-row">
           <select id="pickerSectionFilter" class="time-select" style="flex:1;min-width:160px;">
             <option value="all">كل الأقسام</option>
@@ -20741,6 +20744,7 @@
       if (!document.body.classList.contains('login-required')) tryPlayMusic();
     }, { once: true });
     let timerId = null;
+    let timerExpiredCallback = null;
     let timeLeft = 10;
     let activeSec = null;
     let activeIdx = 0;
@@ -20775,7 +20779,12 @@
     }
 
     function saveCustomQuizzes(arr) {
-      localStorage.setItem(CUSTOM_QUIZZES_KEY, JSON.stringify(arr));
+      try {
+        localStorage.setItem(CUSTOM_QUIZZES_KEY, JSON.stringify(arr));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     function loadDeveloperQuizzes() {
@@ -21093,10 +21102,16 @@
       quizzes.forEach((quiz, idx) => {
         const row = document.createElement('div');
         row.className = 'saved-quiz-row';
+        const timerSec = Number.isInteger(Number(quiz.timerSec))
+          ? Number(quiz.timerSec)
+          : null;
+        const timerLabel = timerSec === null
+          ? ''
+          : ` • ${timerSec === 0 ? 'بدون وقت' : `${timerSec} ث لكل سؤال`}`;
         row.innerHTML = `
           <div>
             <strong>${quiz.title}</strong>
-            <div style="font-size:0.82rem;color:var(--muted);font-weight:700;">${quiz.questions.length} سؤال</div>
+            <div style="font-size:0.82rem;color:var(--muted);font-weight:700;">${quiz.questions.length} سؤال${timerLabel}</div>
           </div>
           <div style="display:flex;gap:6px;">
             <button class="btn primary" type="button" data-play="${idx}">تشغيل</button>
@@ -21105,7 +21120,10 @@
         `;
         row.querySelector('[data-play]').addEventListener('click', () => runCustomQuiz(quiz));
         row.querySelector('[data-del]').addEventListener('click', () => {
-          saveCustomQuizzes(loadCustomQuizzes().filter((_, i) => i !== idx));
+          if (!saveCustomQuizzes(loadCustomQuizzes().filter((_, i) => i !== idx))) {
+            alert('تعذر حذف المسابقة من هذا الجهاز.');
+            return;
+          }
           renderSavedQuizzes();
         });
         box.appendChild(row);
@@ -21121,7 +21139,7 @@
       customQuizQueue = {
         title: quiz.title,
         questions: quiz.questions,
-        timerSec: quiz.developerQuiz ? quiz.timerSec : null,
+        timerSec: Number.isInteger(Number(quiz.timerSec)) ? Number(quiz.timerSec) : null,
         rewardCoins: quiz.developerQuiz ? quiz.rewardCoins : 1,
         developerQuiz: quiz.developerQuiz === true
       };
@@ -21164,6 +21182,7 @@
 
     function startTimer() {
       clearInterval(timerId);
+      timerExpiredCallback = null;
       const badge = document.getElementById('timerText');
       const customTimer = customQuizQueue && Number.isInteger(customQuizQueue.timerSec)
         ? customQuizQueue.timerSec
@@ -21179,7 +21198,14 @@
       timerId = setInterval(() => {
         timeLeft -= 1;
         badge.textContent = `${Math.max(0, timeLeft)}s`;
-        if (timeLeft <= 0) clearInterval(timerId);
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          if (typeof timerExpiredCallback === 'function') {
+            const callback = timerExpiredCallback;
+            timerExpiredCallback = null;
+            callback();
+          }
+        }
       }, 1000);
     }
 
@@ -21234,6 +21260,13 @@
         const optsBox = document.getElementById('optsBox');
         const nextBtn = document.getElementById('nextQBtn');
         let locked = false;
+        timerExpiredCallback = () => {
+          if (locked) return;
+          locked = true;
+          optsBox.children[q.answer]?.classList.add('ok');
+          Array.from(optsBox.children).forEach((button) => { button.disabled = true; });
+          nextBtn.style.display = 'inline-block';
+        };
         q.options.forEach((opt, i) => {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'opt'; b.textContent = opt;
@@ -21273,6 +21306,13 @@
       const optsBox = document.getElementById('optsBox');
       const nextBtn = document.getElementById('nextQBtn');
       let locked = false;
+      timerExpiredCallback = () => {
+        if (locked) return;
+        locked = true;
+        optsBox.children[q.answer]?.classList.add('ok');
+        Array.from(optsBox.children).forEach((button) => { button.disabled = true; });
+        nextBtn.style.display = 'inline-block';
+      };
       q.options.forEach((opt, i) => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'opt'; b.textContent = opt;
@@ -21319,21 +21359,41 @@
 
     document.getElementById('saveCustomQuizBtn').addEventListener('click', () => {
       const qs = getSelectedQuestions();
-      if (!qs.length) return;
+      if (!qs.length) {
+        alert('حددي سؤالًا واحدًا على الأقل قبل الحفظ.');
+        return;
+      }
+      const timerSec = Number(document.getElementById('customQuizTimer').value);
+      if (!Number.isInteger(timerSec) || timerSec < 0 || timerSec > 3600) {
+        alert('الوقت يجب أن يكون بين 0 و3600 ثانية.');
+        return;
+      }
       const titleInput = document.getElementById('customQuizTitle');
       const title = (titleInput.value || '').trim() || `مسابقة ${loadCustomQuizzes().length + 1}`;
       const list = loadCustomQuizzes();
-      list.unshift({ title, questions: qs });
-      saveCustomQuizzes(list);
+      list.unshift({ title, questions: qs, timerSec });
+      if (!saveCustomQuizzes(list)) {
+        alert('تعذر حفظ المسابقة على هذا الجهاز.');
+        return;
+      }
       titleInput.value = '';
+      document.getElementById('customQuizTimer').value = '30';
       renderSavedQuizzes();
     });
 
     document.getElementById('startCustomQuizBtn').addEventListener('click', () => {
       const qs = getSelectedQuestions();
-      if (!qs.length) return;
+      if (!qs.length) {
+        alert('حددي سؤالًا واحدًا على الأقل لبدء المسابقة.');
+        return;
+      }
+      const timerSec = Number(document.getElementById('customQuizTimer').value);
+      if (!Number.isInteger(timerSec) || timerSec < 0 || timerSec > 3600) {
+        alert('الوقت يجب أن يكون بين 0 و3600 ثانية.');
+        return;
+      }
       const title = (document.getElementById('customQuizTitle').value || '').trim() || 'مسابقة مخصصة';
-      runCustomQuiz({ title, questions: qs });
+      runCustomQuiz({ title, questions: qs, timerSec });
     });
 
     document.getElementById('soundBtn').addEventListener('click', (e) => {

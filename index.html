@@ -221,6 +221,7 @@
     .panel.active { display: block; }
     .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .quiz-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    #viewQuiz.developer-quiz .quiz-controls { display: none; }
 
     .btn {
       font-family: inherit;
@@ -293,7 +294,7 @@
       max-width: 540px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 4px;
     }
 
@@ -439,6 +440,41 @@
       </div>
     </section>
 
+    <section id="viewDeveloper" class="panel">
+      <div class="panel-top">
+        <h3>🛠️ أدوات المطور</h3>
+      </div>
+      <div class="builder-card" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>الأسئلة المجابة: <strong id="developerAnswered">0</strong></div>
+        <div>الرصيد: <strong id="developerCoins">0</strong> Coin</div>
+      </div>
+      <form id="developerQuizForm" class="builder-card">
+        <label class="field-label" for="developerQuizTitle">اسم المسابقة</label>
+        <input id="developerQuizTitle" class="text-input" type="text" maxlength="80" placeholder="مثال: مسابقة الآباء والطقس" />
+
+        <label class="field-label" for="developerQuizCategory">القسم</label>
+        <select id="developerQuizCategory" class="time-select" style="margin-bottom:10px;">
+          <option value="all">كل الأقسام</option>
+        </select>
+
+        <label class="field-label" for="developerQuestionCount">عدد الأسئلة</label>
+        <input id="developerQuestionCount" class="text-input" type="number" min="1" value="5" />
+
+        <label class="field-label" for="developerQuizTimer">الوقت لكل سؤال (ثوانٍ، 0 = بدون وقت)</label>
+        <input id="developerQuizTimer" class="text-input" type="number" min="0" max="3600" value="0" />
+
+        <label class="field-label" for="developerQuizReward">مكافأة الإجابة الصحيحة (Coin)</label>
+        <input id="developerQuizReward" class="text-input" type="number" min="0" max="1000" value="1" />
+
+        <div id="developerNotice" class="list-item" role="status" aria-live="polite" style="display:none;"></div>
+        <button class="btn primary" type="submit">إنشاء المسابقة وحفظها</button>
+      </form>
+      <div class="builder-card">
+        <div class="field-label">المسابقات المحفوظة</div>
+        <div id="developerQuizzesList"></div>
+      </div>
+    </section>
+
     <section id="viewLeaders" class="panel">
       <div class="panel-top"><h3>المتصدرون</h3></div>
       <div class="list-item">🥇 011****188 — <strong id="leaderCoins">0</strong> Coin</div>
@@ -462,6 +498,7 @@
       <button class="nav-btn" data-view="viewBuilder" type="button"><span>🎯</span><span>عمل مسابقة</span></button>
       <button class="nav-btn" data-view="viewLeaders" type="button"><span>🏆</span><span>المتصدرون</span></button>
       <button class="nav-btn active" data-view="viewSections" type="button"><span>🏠</span><span>الأقسام</span></button>
+      <button class="nav-btn" data-view="viewDeveloper" type="button"><span>🛠️</span><span>المطور</span></button>
     </div>
   </nav>
 
@@ -20457,6 +20494,7 @@
 
     const STORAGE_KEY = 'fatsho_state_v1';
     const CUSTOM_QUIZZES_KEY = 'fatsho_custom_quizzes_v1';
+    const DEVELOPER_QUIZZES_KEY = 'fatsho_developer_quizzes_v1';
     let soundOn = true;
     let timerId = null;
     let timeLeft = 10;
@@ -20494,6 +20532,29 @@
 
     function saveCustomQuizzes(arr) {
       localStorage.setItem(CUSTOM_QUIZZES_KEY, JSON.stringify(arr));
+    }
+
+    function loadDeveloperQuizzes() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(DEVELOPER_QUIZZES_KEY) || '[]');
+        if (!Array.isArray(arr)) {
+          showDeveloperNotice('تعذر قراءة المسابقات المحفوظة.');
+          return [];
+        }
+        return arr.filter((quiz) => quiz && typeof quiz === 'object' && Array.isArray(quiz.questions));
+      } catch {
+        showDeveloperNotice('تعذر قراءة المسابقات المحفوظة.');
+        return [];
+      }
+    }
+
+    function saveDeveloperQuizzes(arr) {
+      try {
+        localStorage.setItem(DEVELOPER_QUIZZES_KEY, JSON.stringify(arr));
+        return true;
+      } catch {
+        return false;
+      }
     }
 
     function playTone(ok) {
@@ -20603,6 +20664,128 @@
       return out;
     }
 
+    function populateDeveloperCategories() {
+      const select = document.getElementById('developerQuizCategory');
+      if (select.options.length > 1) return;
+      SECTIONS.forEach((sec) => {
+        const option = document.createElement('option');
+        option.value = sec.id;
+        option.textContent = sec.title;
+        select.appendChild(option);
+      });
+    }
+
+    function renderDeveloperQuizzes() {
+      const box = document.getElementById('developerQuizzesList');
+      const quizzes = loadDeveloperQuizzes();
+      box.replaceChildren();
+      if (!quizzes.length) {
+        const empty = document.createElement('div');
+        empty.className = 'list-item';
+        empty.textContent = 'لا توجد مسابقات محفوظة بعد.';
+        box.appendChild(empty);
+        return;
+      }
+
+      quizzes.forEach((quiz) => {
+        const row = document.createElement('div');
+        row.className = 'saved-quiz-row';
+        const info = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = quiz.title || 'مسابقة بدون عنوان';
+        const details = document.createElement('div');
+        details.style.cssText = 'font-size:0.82rem;color:var(--muted);font-weight:700;';
+        const category = SECTIONS.find((sec) => sec.id === quiz.category)?.title || 'كل الأقسام';
+        const timer = Number(quiz.timerSec) === 0 ? 'بدون وقت' : `${quiz.timerSec} ث`;
+        details.textContent = `${category} • ${(quiz.questions || []).length} أسئلة • ${timer} • +${quiz.rewardCoins} Coin`;
+        info.append(title, details);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:6px;';
+        const play = document.createElement('button');
+        play.className = 'btn primary';
+        play.type = 'button';
+        play.textContent = 'تشغيل';
+        play.addEventListener('click', () => runCustomQuiz(quiz));
+        const remove = document.createElement('button');
+        remove.className = 'btn danger';
+        remove.type = 'button';
+        remove.textContent = 'حذف';
+        remove.addEventListener('click', () => {
+          const remaining = loadDeveloperQuizzes().filter((item) => item.id !== quiz.id);
+          if (!saveDeveloperQuizzes(remaining)) {
+            showDeveloperNotice('تعذر حذف المسابقة من هذا الجهاز.');
+            return;
+          }
+          renderDeveloperQuizzes();
+        });
+        actions.append(play, remove);
+        row.append(info, actions);
+        box.appendChild(row);
+      });
+    }
+
+    function renderDeveloperPanel() {
+      populateDeveloperCategories();
+      document.getElementById('developerAnswered').textContent = state.answeredTotal;
+      document.getElementById('developerCoins').textContent = state.coins;
+      renderDeveloperQuizzes();
+    }
+
+    function showDeveloperNotice(message) {
+      const notice = document.getElementById('developerNotice');
+      notice.textContent = message;
+      notice.style.display = 'block';
+    }
+
+    function createDeveloperQuiz(event) {
+      event.preventDefault();
+      const categoryId = document.getElementById('developerQuizCategory').value;
+      const available = getAllQuestionsFlat().filter((item) => categoryId === 'all' || item.sectionId === categoryId);
+      const questionCount = Number(document.getElementById('developerQuestionCount').value);
+      const timerSec = Number(document.getElementById('developerQuizTimer').value);
+      const rewardCoins = Number(document.getElementById('developerQuizReward').value);
+
+      if (!Number.isInteger(questionCount) || questionCount < 1 || questionCount > available.length) {
+        showDeveloperNotice(`عدد الأسئلة يجب أن يكون بين 1 و ${available.length}.`);
+        return;
+      }
+      if (!Number.isInteger(timerSec) || timerSec < 0 || timerSec > 3600) {
+        showDeveloperNotice('وقت السؤال يجب أن يكون بين 0 و3600 ثانية.');
+        return;
+      }
+      if (!Number.isInteger(rewardCoins) || rewardCoins < 0 || rewardCoins > 1000) {
+        showDeveloperNotice('المكافأة يجب أن تكون بين 0 و1000 Coin.');
+        return;
+      }
+
+      const questions = available.slice();
+      for (let i = questions.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+      }
+      const category = SECTIONS.find((sec) => sec.id === categoryId);
+      const quiz = {
+        id: `developer_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        developerQuiz: true,
+        title: document.getElementById('developerQuizTitle').value.trim() || 'مسابقة بدون عنوان',
+        category: categoryId === 'all' ? 'all' : categoryId,
+        questionCount,
+        timerSec,
+        rewardCoins,
+        questions: questions.slice(0, questionCount),
+        createdAt: new Date().toISOString()
+      };
+      if (!saveDeveloperQuizzes([quiz, ...loadDeveloperQuizzes()])) {
+        showDeveloperNotice('تعذر حفظ المسابقة على هذا الجهاز.');
+        return;
+      }
+
+      document.getElementById('developerQuizTitle').value = '';
+      showDeveloperNotice('تم إنشاء المسابقة وحفظها.');
+      renderDeveloperQuizzes();
+    }
+
     function populateSectionFilter() {
       const sel = document.getElementById('pickerSectionFilter');
       if (!sel || sel.options.length > 1) return;
@@ -20691,7 +20874,13 @@
     }
 
     function runCustomQuiz(quiz) {
-      customQuizQueue = { title: quiz.title, questions: quiz.questions };
+      customQuizQueue = {
+        title: quiz.title,
+        questions: quiz.questions,
+        timerSec: quiz.developerQuiz ? quiz.timerSec : null,
+        rewardCoins: quiz.developerQuiz ? quiz.rewardCoins : 1,
+        developerQuiz: quiz.developerQuiz === true
+      };
       activeSec = { id: 'custom', title: quiz.title };
       activeIdx = 0;
       document.getElementById('quizSectionName').textContent = `🎯 ${quiz.title}`;
@@ -20702,16 +20891,21 @@
     function switchView(viewId) {
       clearInterval(timerId);
       if (viewId !== 'viewQuiz') customQuizQueue = null;
-      ['viewSections', 'viewQuiz', 'viewBank', 'viewBuilder', 'viewLeaders', 'viewWallet'].forEach((id) => {
+      ['viewSections', 'viewQuiz', 'viewBank', 'viewBuilder', 'viewDeveloper', 'viewLeaders', 'viewWallet'].forEach((id) => {
         const el = document.getElementById(id);
         if (id === 'viewSections') el.style.display = viewId === 'viewSections' ? 'block' : 'none';
         else el.classList.toggle('active', id === viewId);
       });
+      document.getElementById('viewQuiz').classList.toggle(
+        'developer-quiz',
+        viewId === 'viewQuiz' && customQuizQueue?.developerQuiz === true
+      );
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.view === (viewId === 'viewQuiz' ? 'viewSections' : viewId));
       });
       if (viewId === 'viewBank') renderBank();
       if (viewId === 'viewBuilder') { renderPicker(); renderSavedQuizzes(); }
+      if (viewId === 'viewDeveloper') renderDeveloperPanel();
       renderHeaderStats();
     }
 
@@ -20727,11 +20921,16 @@
     function startTimer() {
       clearInterval(timerId);
       const badge = document.getElementById('timerText');
-      if (state.timerMode === 'unlimited') {
+      const customTimer = customQuizQueue && Number.isInteger(customQuizQueue.timerSec)
+        ? customQuizQueue.timerSec
+        : null;
+      const isUnlimited = customTimer !== null ? customTimer === 0 : state.timerMode === 'unlimited';
+      if (isUnlimited) {
+        timeLeft = 0;
         badge.textContent = '∞ بدون وقت';
         return;
       }
-      timeLeft = state.secondsPerQuestion;
+      timeLeft = customTimer === null ? state.secondsPerQuestion : customTimer;
       badge.textContent = `${timeLeft}s`;
       timerId = setInterval(() => {
         timeLeft -= 1;
@@ -20767,8 +20966,17 @@
         }
         if (activeIdx >= list.length) {
           clearInterval(timerId);
-          body.innerHTML = `<p class="q-text">🎉 انتهت المسابقة «${customQuizQueue.title}»!</p><button id="restartCustomBtn" class="btn primary" type="button">إعادة المسابقة</button>`;
-          document.getElementById('restartCustomBtn').addEventListener('click', () => { activeIdx = 0; renderQuestion(); });
+          body.replaceChildren();
+          const message = document.createElement('p');
+          message.className = 'q-text';
+          message.textContent = `🎉 انتهت المسابقة «${customQuizQueue.title}»!`;
+          const restartButton = document.createElement('button');
+          restartButton.id = 'restartCustomBtn';
+          restartButton.className = 'btn primary';
+          restartButton.type = 'button';
+          restartButton.textContent = 'إعادة المسابقة';
+          restartButton.addEventListener('click', () => { activeIdx = 0; renderQuestion(); });
+          body.append(message, restartButton);
           return;
         }
         const q = list[activeIdx];
@@ -20791,7 +20999,10 @@
             b.classList.add(isRight ? 'ok' : 'bad');
             optsBox.children[q.answer]?.classList.add('ok');
             state.answeredTotal += 1;
-            if (isRight && (state.timerMode === 'unlimited' || timeLeft > 0)) state.coins += 1;
+            const customTimer = Number.isInteger(customQuizQueue.timerSec) ? customQuizQueue.timerSec : null;
+            const questionIsUnlimited = customTimer !== null ? customTimer === 0 : state.timerMode === 'unlimited';
+            const reward = Number.isInteger(customQuizQueue.rewardCoins) ? customQuizQueue.rewardCoins : 1;
+            if (isRight && (questionIsUnlimited || timeLeft > 0)) state.coins += reward;
             saveState(); playTone(isRight); renderHeaderStats();
             nextBtn.style.display = 'inline-block';
           });
@@ -20860,6 +21071,7 @@
     document.getElementById('pickerSectionFilter').addEventListener('change', renderPicker);
     document.getElementById('pickerSearchInput').addEventListener('input', renderPicker);
     document.getElementById('clearSelectionBtn').addEventListener('click', () => { selectedKeys.clear(); renderPicker(); });
+    document.getElementById('developerQuizForm').addEventListener('submit', createDeveloperQuiz);
 
     document.getElementById('saveCustomQuizBtn').addEventListener('click', () => {
       const qs = getSelectedQuestions();

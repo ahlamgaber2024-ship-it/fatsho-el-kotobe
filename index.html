@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>فتشوا الكتب - تسجيل الدخول</title>
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#24113a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <script src="/supabase-config.js"></script>
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="./supabase-config.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body {
@@ -155,9 +155,9 @@
       </div>
     </div>
 
-    <audio id="bgMusic" src="/audio/ambient.wav" loop preload="auto"></audio>
+    <audio id="bgMusic" src="./audio/ambient.wav" loop preload="auto"></audio>
 
-    <img class="app-icon" src="/icons/icon-192.png" alt="أيقونة فتشوا الكتب" />
+    <img class="app-icon" src="./icons/icon-192.png" alt="أيقونة فتشوا الكتب" />
     <h1>فتشوا الكتب</h1>
     <p class="subtitle">سجّل دخولك للبدء في المسابقات</p>
 
@@ -297,7 +297,7 @@
     });
 
     document.getElementById('continueBtn').addEventListener('click', () => {
-      window.location.href = '/dev-tab.html';
+      window.location.href = './dev-tab.html';
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -309,7 +309,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>

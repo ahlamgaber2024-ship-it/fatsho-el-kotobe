@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fattishu-al-kutub-v10';
+const CACHE_NAME = 'fattishu-al-kutub-v11';
 const ASSETS = [
   './',
   './index.html',

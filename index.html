@@ -30,6 +30,131 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    body.login-required #appShell,
+    body.login-required .bottom-nav {
+      display: none;
+    }
+
+    .login-page {
+      min-height: calc(100vh - 28px);
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 40px rgba(34, 28, 74, 0.12);
+      text-align: center;
+    }
+
+    .login-icon {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .login-card h1 {
+      font-size: 1.55rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .login-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+
+    .login-field {
+      text-align: right;
+      margin-bottom: 14px;
+    }
+
+    .login-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .login-field input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      background: #faf9fe;
+      color: var(--ink);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .login-field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74, 61, 240, 0.1);
+    }
+
+    .password-field {
+      position: relative;
+    }
+
+    .password-field input {
+      padding-left: 68px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      left: 10px;
+      top: 39px;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .login-submit {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .login-error {
+      min-height: 20px;
+      color: var(--bad);
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .login-footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    #loginPage[hidden] {
+      display: none;
+    }
+
     body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
       background: var(--bg);
@@ -321,8 +446,31 @@
     @media (max-width: 460px) { .timer-settings { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body>
-  <div class="app">
+<body class="login-required">
+  <section id="loginPage" class="login-page" aria-label="تسجيل الدخول">
+    <form id="loginForm" class="login-card">
+      <img class="login-icon" src="./icons/icon-192.png" alt="أيقونة فتشوا الكتب" />
+      <h1>فتشوا الكتب</h1>
+      <p class="login-subtitle">سجّل دخولك للبدء في المسابقات</p>
+
+      <div class="login-field">
+        <label for="loginIdentifier">الاسم أو رقم الموبايل</label>
+        <input id="loginIdentifier" name="identifier" type="text" autocomplete="username" placeholder="اكتب اسمك أو رقم موبايلك" required />
+      </div>
+
+      <div class="login-field password-field">
+        <label for="loginPassword">كلمة المرور</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور" required />
+        <button id="togglePassword" class="toggle-password" type="button">إظهار</button>
+      </div>
+
+      <button class="login-submit" type="submit">دخول إلى المسابقات</button>
+      <div id="loginError" class="login-error" role="alert"></div>
+      <div class="login-footer">اعداد و تطوير د.أحلام جابر</div>
+    </form>
+  </section>
+
+  <div id="appShell" class="app">
     <header class="topbar">
       <div class="top-left">
         <div class="coin-pill">🪙 <span id="coinsCount">0</span></div>
@@ -489,10 +637,11 @@
       <div class="list-item">إجمالي الأسئلة المجابة: <strong id="walletAnswered">0</strong></div>
       <div class="list-item">نظام الوقت الحالي: <strong id="walletTimerMode">بوقت (10 ثوانٍ)</strong></div>
       <button id="resetProgressBtn" class="btn" type="button">إعادة ضبط التقدم</button>
+      <button id="logoutBtn" class="btn" type="button" style="margin-top:10px;">تسجيل الخروج / تغيير الحساب</button>
     </section>
   </div>
 
-  <nav class="bottom-nav">
+  <nav id="bottomNav" class="bottom-nav">
     <div class="nav-inner">
       <button class="nav-btn" data-view="viewWallet" type="button"><span>👛</span><span>محفظتي</span></button>
       <button class="nav-btn" data-view="viewBank" type="button"><span>📥</span><span>الأسئلة</span></button>
@@ -502,6 +651,58 @@
       <button class="nav-btn" data-view="viewDeveloper" type="button"><span>🛠️</span><span>المطور</span></button>
     </div>
   </nav>
+
+  <script>
+    (function () {
+      const AUTH_KEY = 'fattesho_user_account';
+      const loginPage = document.getElementById('loginPage');
+      const loginForm = document.getElementById('loginForm');
+      const identifierInput = document.getElementById('loginIdentifier');
+      const passwordInput = document.getElementById('loginPassword');
+      const togglePassword = document.getElementById('togglePassword');
+      const loginError = document.getElementById('loginError');
+
+      togglePassword.addEventListener('click', () => {
+        const show = passwordInput.type === 'password';
+        passwordInput.type = show ? 'text' : 'password';
+        togglePassword.textContent = show ? 'إخفاء' : 'إظهار';
+      });
+
+      function unlockApp(account) {
+        document.body.classList.remove('login-required');
+        loginPage.hidden = true;
+        const phoneElement = document.querySelector('.user-phone');
+        if (phoneElement) phoneElement.textContent = account.identifier;
+      }
+
+      try {
+        const account = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+        if (account && account.identifier && account.password) {
+          unlockApp(account);
+        }
+      } catch (_) {}
+
+      loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const identifier = identifierInput.value.trim();
+        const password = passwordInput.value;
+
+        if (identifier.length < 2) {
+          loginError.textContent = 'من فضلك أدخل الاسم أو رقم الموبايل.';
+          return;
+        }
+        if (password.length < 4) {
+          loginError.textContent = 'كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل.';
+          return;
+        }
+
+        const account = { identifier, password, loggedInAt: new Date().toISOString() };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(account));
+        loginError.textContent = '';
+        unlockApp(account);
+      });
+    }());
+  </script>
 
   <script>
     const SECTIONS = [
@@ -21101,6 +21302,11 @@
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       state = { coins: 0, answeredTotal: 0, bySection: {}, timerMode: state.timerMode, secondsPerQuestion: state.secondsPerQuestion };
       saveState(); renderHeaderStats(); renderSections();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('fattesho_user_account');
+      window.location.reload();
     });
 
     renderHeaderStats();

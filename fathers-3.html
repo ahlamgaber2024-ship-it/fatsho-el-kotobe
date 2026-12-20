@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مسابقة أقوال الآباء - الجزء الثالث</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2c5282;
+      --primary-hover: #1e3a5f;
+      --text: #1a202c;
+      --muted: #64748b;
+      --correct: #16a34a;
+      --correct-bg: #dcfce7;
+      --wrong: #dc2626;
+      --wrong-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: auto;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      color: var(--primary);
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.7;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      padding: 14px 18px;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: #14532d;
+      font-weight: 700;
+    }
+    .option-btn.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #7f1d1d;
+    }
+    .explanation {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-right: 4px solid var(--primary);
+      font-size: 0.95rem;
+      color: #334155;
+      display: none;
+    }
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .result-box {
+      text-align: center;
+      display: none;
+    }
+    .score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 20px auto;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .score-circle span {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .nav-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .nav-link:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <h1>مسابقة أقوال الآباء - الجزء الثالث</h1>
+        <p>الأسئلة من 161 إلى 200</p>
+      </header>
+
+      <div id="quiz-area">
+        <div class="meta">
+          <span id="q-counter">السؤال 1 من 40</span>
+          <span id="score-counter">الدرجة: 0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="explanation" id="explanation"></div>
+        <div class="actions">
+          <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">السابق</button>
+          <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>التالي</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="result-area">
+        <h2>انتهى الاختبار!</h2>
+        <div class="score-circle">
+          <div id="final-score">0/40</div>
+          <span id="final-percent">0%</span>
+        </div>
+        <p id="result-message"></p>
+        <button class="btn" onclick="restartQuiz()">إعادة الاختبار</button>
+        <br />
+        <a href="fathers-2.html" class="nav-link">العودة إلى الجزء الثاني (81–160) →</a>
+      </div>
+    </div>
+    <footer>مسابقة أقوال الآباء • 40 سؤالًا</footer>
+  </div>
+
+  <script>
+    const questions = [{"q":"من هو صاحب القول الشهير: «لا يقل أحد إني لا أقدر أن أخلص، بل ليقل: كيف أخلص من خطاياي»؟","opts":["القديس أنطونيوس الكبير","القديس مكاريوس الكبير","القديس أرسانيوس","القديس باخوميوس"],"ans":0,"exp":"بستان الرهبان"},{"q":"من هو صاحب القول: «أريد أن أكون طعام وحوش، فبها أُقدَّم لله»؟","opts":["القديس إغناطيوس الأنطاكي","القديس بوليكاربوس","البابا أثناسيوس","القديس يوستينوس"],"ans":0,"exp":"رسالة إغناطيوس إلى أهل رومية"},{"q":"من هو صاحب القول: «الكلمة صار إنسانًا لكي نصير نحن مؤلَّهين»؟","opts":["البابا أثناسيوس الرسولي","البابا كيرلس الكبير","القديس غريغوريوس النزينزي","القديس إيريناؤس"],"ans":0,"exp":"تجسد الكلمة"},{"q":"من هو صاحب القول: «خلقتنا يا رب لنفسك، فلا تستريح نفوسنا حتى تستريح فيك»؟","opts":["القديس أغسطينوس","القديس أمبروسيوس","القديس جيروم","القديس بنديكت"],"ans":0,"exp":"الاعترافات"},{"q":"من هو صاحب القول: «كثيرًا ما ندمت على كلامي، وأما على سكوتي فما ندمت قط»؟","opts":["القديس أرسانيوس معلم أولاد الملوك","القديس يوحنا القصير","الأنبا بيشوي","القديس موسى الأسود"],"ans":0,"exp":"بستان الرهبان"},{"q":"من هو صاحب القول: «لست أُدين أحدًا، بل أُدين نفسي»؟","opts":["القديس مكاريوس الكبير","القديس أنطونيوس","القديس شنودة","الأنبا صموئيل"],"ans":0,"exp":"بستان الرهبان"},{"q":"من هو صاحب القول: «إن لم تستطع أن ترفع نفسك إلى السماء، فاحفظ ذاتك في الاتضاع»؟","opts":["القديس موسى الأسود","القديس باسيليوس","القديس أفرام السرياني","القديس يوحنا الدرجي"],"ans":0,"exp":"أقوال الآباء"},{"q":"من هو صاحب القول: «لا يوجد في الأرض شيء أشد من الصليب في خلاص النفس»؟","opts":["القديس يوحنا ذهبي الفم","البابا كيرلس الأول","القديس أمبروسيوس","القديس كاسيان"],"ans":0,"exp":"عظات القديس يوحنا ذهبي الفم"},{"q":"من هو صاحب القول: «الدموع هي ماء المعمودية الثانية»؟","opts":["القديس يوحنا السلمي (الدرجي)","القديس إسحق السرياني","القديس أنطونيوس","البابا شنودة الثالث"],"ans":0,"exp":"السلم الروحي"},{"q":"من هو صاحب القول: «القلب الذي يرحم جميع الخليقة، حتى الطيور والحيوانات، هو قلب ممتلئ بالنعمة»؟","opts":["القديس إسحق السرياني","القديس فرنسيس الأسيزي","القديس أفرام السرياني","القديس باسيليوس"],"ans":0,"exp":"الميامر النسكية"},{"q":"من هو صاحب القول: «لا تحكم على إنسان من مظهره، فربما يكون في الداخل أنقى منك»؟","opts":["الأنبا بيشوي","الأنبا مقار","الأنبا أرسانيوس","الأنبا بولا"],"ans":0,"exp":"بستان الرهبان"},{"q":"من هو صاحب القول: «حيثما يكون الأسقف فليكن الشعب، كما حيثما يكون يسوع المسيح فهناك الكنيسة الجامعة»؟","opts":["القديس إغناطيوس الأنطاكي","القديس إكليمنضس الروماني","القديس بوليكاربوس","القديس إيريناؤس"],"ans":0,"exp":"رسالة إلى أهل سميرنا"},{"q":"من هو صاحب القول: «مجد الله هو الإنسان الحي»؟","opts":["القديس إيريناؤس","البابا أثناسيوس","العلامة أوريجانوس","القديس كبريانوس"],"ans":0,"exp":"ضد الهراطقة"},{"q":"من هو صاحب القول: «الجهل بالكتب المقدسة هو جهل بالمسيح»؟","opts":["القديس جيروم (إيرونيموس)","القديس أغسطينوس","القديس أمبروسيوس","القديس باسيليوس"],"ans":0,"exp":"تفاسير القديس جيروم"},{"q":"من هو صاحب القول: «أحبب وافعل ما شئت»؟","opts":["القديس أغسطينوس","القديس فرنسيس","القديس بنديكت","القديس توما الأكويني"],"ans":0,"exp":"عظات على رسالة يوحنا الأولى"},{"q":"من هو صاحب القول: «أينما تكون الشمس فهناك النهار، وأينما يكون المسيح فهناك الكنيسة»؟","opts":["القديس أمبروسيوس","البابا كيرلس الكبير","القديس غريغوريوس النيسي","القديس يوحنا ذهبي الفم"],"ans":0,"exp":"كتابات القديس أمبروسيوس"},{"q":"من هو صاحب القول: «الذين يموتون من أجل الحق لا يهلكون، بل يبدأون حياة أبدية»؟","opts":["القديس كبريانوس القرطاجي","القديس يوستينوس الشهيد","القديس بوليكاربوس","القديس إغناطيوس"],"ans":0,"exp":"رسائل القديس كبريانوس"},{"q":"من هو صاحب القول: «دم الشهداء بذار للمسيحيين»؟","opts":["ترتليانوس","القديس إيريناؤس","القديس إكليمنضس السكندري","القديس هيبوليتس"],"ans":0,"exp":"الدفاع عن المسيحية"},{"q":"من هو صاحب القول: «الصلاة هي رفع العقل والقلب إلى الله»؟","opts":["القديس يوحنا الدمشقي","القديس مكسيموس المعترف","القديس باسيليوس الكبير","القديس أفرام السرياني"],"ans":0,"exp":"المائة مقالة في الإيمان الأرثوذكسي"},{"q":"من هو صاحب القول: «لا تُصلّ من أجل أن يغيّر الله خطته، بل ليغيّر الله قلبك»؟","opts":["القديس باسيليوس الكبير","القديس غريغوريوس النزينزي","القديس مكاريوس","البابا كيرلس السادس"],"ans":0,"exp":"مواعظ القديس باسيليوس"},{"q":"من هو صاحب القول: «لا يمكن لأحد أن يخدم سيدين، ولا أن يجمع بين محبة العالم ومحبة الله»؟","opts":["القديس يوحنا كاسيان","القديس بنديكت","القديس أرسانيوس","الأنبا شنودة"],"ans":0,"exp":"المناظرات"},{"q":"من هو صاحب القول: «طوبى للذي يرى خطاياه أكثر من خطايا الآخرين»؟","opts":["القديس أفرام السرياني","القديس أنطونيوس","القديس باخوميوس","القديس يوحنا القصير"],"ans":0,"exp":"مياسر التوبة"},{"q":"من هو صاحب القول: «الذي يغفر لغيره يغفر الله له، والذي يتواضع يرفعه الله»؟","opts":["القديس شنودة رئيس المتوحدين","القديس مقار السكندري","الأنبا صموئيل المعترف","القديس أبانوب"],"ans":0,"exp":"مواعظ الأنبا شنودة"},{"q":"من هو صاحب القول: «الروح القدس هو الذي يجعل الإنسان إلهًا بالنعمة»؟","opts":["القديس غريغوريوس النزينزي","البابا أثناسيوس","البابا كيرلس الأول","القديس أمبروسيوس"],"ans":0,"exp":"العظات اللاهوتية"},{"q":"من هو صاحب القول: «الصوم الحقيقي هو انقطاع عن الخطيئة وضبط للنفس»؟","opts":["القديس باسيليوس الكبير","القديس يوحنا ذهبي الفم","القديس أغسطينوس","البابا شنودة الثالث"],"ans":0,"exp":"عظات في الصوم"},{"q":"من هو صاحب القول: «التوبة ليست مجرد حزن على الماضي، بل تغيير حقيقي في المسار»؟","opts":["القديس يوحنا ذهبي الفم","القديس جيروم","القديس إيريناؤس","القديس أنطونيوس"],"ans":0,"exp":"عظات في التوبة"},{"q":"من هو صاحب القول: «من لا يحب أخاه الذي يراه، كيف يدّعي أنه يحب الله الذي لا يراه؟» (شرح آبائي لـ 1يو 4: 20)","opts":["القديس أغسطينوس","البابا أثناسيوس","القديس أفرام السرياني","القديس كبريانوس"],"ans":0,"exp":"تفسير رسائل يوحنا"},{"q":"من هو صاحب القول: «الهدوء الداخلي أثمن من كنوز العالم كله»؟","opts":["القديس أرسانيوس","القديس بولا السائح","القديس سمعان العمودي","القديس بنديكت"],"ans":0,"exp":"بستان الرهبان"},{"q":"من هو صاحب القول: «لا تملّ من الصلاة، فإن الله يسمع حتى أنين القلب»؟","opts":["القديس مكاريوس الكبير","القديس يوحنا الدرجي","القديس إغناطيوس","البابا كيرلس السادس"],"ans":0,"exp":"عظات القديس مكاريوس"},{"q":"من هو صاحب القول: «الرجاء هو مرساة النفس في وسط أمواج التجارب»؟","opts":["القديس يوحنا ذهبي الفم","البابا أثناسيوس","القديس أمبروسيوس","القديس جيروم"],"ans":0,"exp":"مواعظ الآباء"},{"q":"من هو صاحب القول: «في كل يوم نبدأ من جديد في طريق التوبة والرجوع إلى الله»؟","opts":["البابا شنودة الثالث","البابا كيرلس السادس","القديس أنطونيوس","القديس باسيليوس"],"ans":0,"exp":"عظات وتأملات"},{"q":"من هو صاحب القول: «لا تخف، فالإيمان أقوى من كل ضيقة»؟","opts":["البابا كيرلس السادس","البابا أثناسيوس الرسولي","القديس بوليكاربوس","القديس إغناطيوس"],"ans":0,"exp":"التراث القبطي المعاصر"},{"q":"من هو صاحب القول: «الأمانة في القليل هي باب الدخول إلى فرح الملكوت»؟","opts":["القديس باخوميوس الأب","القديس أنطونيوس","القديس شنودة","الأنبا بيشوي"],"ans":0,"exp":"قوانين الشركة الرهبانية"},{"q":"من هو صاحب القول: «السهر الروحي يحفظ العقل من شباك العدو»؟","opts":["القديس مكسيموس المعترف","القديس يوحنا الدمشقي","القديس إسحق السرياني","القديس أفرام"],"ans":0,"exp":"فصول في المحبة"},{"q":"من هو صاحب القول: «المحبة هي التي تكمل كل وصية وتجعل النير هينًا»؟","opts":["القديس يوحنا ذهبي الفم","القديس أغسطينوس","القديس إيريناؤس","البابا كيرلس الأول"],"ans":0,"exp":"تفسير الرسائل البولسية"},{"q":"من هو صاحب القول: «الطاعة تقطع إرادة الذات وتفتح باب السلام»؟","opts":["القديس بنديكت النيرسي","القديس يوحنا القصير","الأنبا صموئيل المعترف","القديس أنطونيوس"],"ans":0,"exp":"قانون القديس بنديكت"},{"q":"من هو صاحب القول: «الشكر في الضيقة يرفع النفس فوق مستوى الألم»؟","opts":["القديس يوحنا ذهبي الفم","القديس باسيليوس","القديس مكاريوس","القديس أرسانيوس"],"ans":0,"exp":"عظة لا أحد يستطيع أن يضر نفسه إلا نفسه"},{"q":"من هو صاحب القول: «لا أحد يستطيع أن يضر نفسه إلا نفسه»؟","opts":["القديس يوحنا ذهبي الفم","البابا أثناسيوس","القديس أغسطينوس","القديس جيروم"],"ans":0,"exp":"مقالة القديس يوحنا ذهبي الفم"},{"q":"من هو صاحب القول: «الكتاب المقدس هو رسالة الله الموجهة إلى الإنسان»؟","opts":["القديس غريغوريوس الكبير","القديس أمبروسيوس","القديس إيريناؤس","البابا كيرلس الكبير"],"ans":0,"exp":"التراث الآبائي"},{"q":"من هو صاحب القول: «تواضع الله لكي يرفع الإنسان إلى شركة المجد»؟","opts":["البابا كيرلس الأول (الكبير)","البابا أثناسيوس","القديس إغناطيوس","القديس أفرام السرياني"],"ans":0,"exp":"كتابات البابا كيرلس السكندري"}];
+    let currentIndex = 0;
+    let score = 0;
+    const answers = new Array(questions.length).fill(null);
+
+    const qText = document.getElementById('question-text');
+    const optsContainer = document.getElementById('options-container');
+    const expBox = document.getElementById('explanation');
+    const qCounter = document.getElementById('q-counter');
+    const scoreCounter = document.getElementById('score-counter');
+    const progressFill = document.getElementById('progress-fill');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const quizArea = document.getElementById('quiz-area');
+    const resultArea = document.getElementById('result-area');
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      qText.textContent = q.q;
+      qCounter.textContent = `السؤال ${currentIndex + 1} من ${questions.length}`;
+      scoreCounter.textContent = `الدرجة: ${score}`;
+      progressFill.style.width = `${((currentIndex) / questions.length) * 100}%`;
+
+      optsContainer.innerHTML = '';
+      const chosen = answers[currentIndex];
+
+      q.opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        if (chosen !== null) {
+          btn.disabled = true;
+          if (idx === q.ans) btn.classList.add('correct');
+          else if (idx === chosen) btn.classList.add('wrong');
+        }
+        btn.onclick = () => selectOption(idx);
+        optsContainer.appendChild(btn);
+      });
+
+      if (chosen !== null) {
+        expBox.style.display = 'block';
+        expBox.textContent = `المصدر / الإشارة: ${q.exp}`;
+        nextBtn.disabled = false;
+      } else {
+        expBox.style.display = 'none';
+        nextBtn.disabled = true;
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.textContent = currentIndex === questions.length - 1 ? 'عرض النتيجة' : 'التالي';
+    }
+
+    function selectOption(idx) {
+      if (answers[currentIndex] !== null) return;
+      answers[currentIndex] = idx;
+      if (idx === questions[currentIndex].ans) score++;
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function showResults() {
+      progressFill.style.width = '100%';
+      quizArea.style.display = 'none';
+      resultArea.style.display = 'block';
+      const percent = Math.round((score / questions.length) * 100);
+      document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+      document.getElementById('final-percent').textContent = `${percent}%`;
+      let msg = 'ممتاز جدًا! إلمام رائع بأقوال الآباء.';
+      if (percent < 50) msg = 'محاولة جيدة، يمكنك إعادة الاختبار لمراجعة الأقوال.';
+      else if (percent < 80) msg = 'أداء رائع! استمر في القراءة والتعمق.';
+      document.getElementById('result-message').textContent = msg;
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      answers.fill(null);
+      resultArea.style.display = 'none';
+      quizArea.style.display = 'block';
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>

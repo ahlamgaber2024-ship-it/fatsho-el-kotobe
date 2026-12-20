@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f4f3fa" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./1797683252326.jpg" />
+  <link rel="apple-touch-icon" href="./1797779182892.jpg" />
   <title>فتشوا الكتب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -147,8 +147,9 @@
 
     .login-footer {
       margin-top: 18px;
-      color: var(--muted);
-      font-size: 0.82rem;
+      color: #000;
+      font-size: 1.05rem;
+      font-weight: 900;
     }
 
     #loginPage[hidden] {
@@ -466,7 +467,7 @@
 
       <button class="login-submit" type="submit">دخول إلى المسابقات</button>
       <div id="loginError" class="login-error" role="alert"></div>
-      <div class="login-footer">اعداد و تطوير د.أحلام جابر</div>
+      <div class="login-footer">اعداد و تقديم د. أحلام جابر</div>
     </form>
   </section>
 
@@ -674,6 +675,16 @@
         loginPage.hidden = true;
         const phoneElement = document.querySelector('.user-phone');
         if (phoneElement) phoneElement.textContent = account.identifier;
+        const bgMusic = document.getElementById('bgMusic');
+        if (bgMusic) {
+          let muted = false;
+          try {
+            const prefs = JSON.parse(localStorage.getItem('fattesho_audio_prefs') || 'null');
+            muted = prefs?.muted === true;
+          } catch (_) {}
+          bgMusic.muted = muted;
+          if (!muted) bgMusic.play().catch(() => {});
+        }
         window.dispatchEvent(new CustomEvent('app-unlocked'));
       }
 

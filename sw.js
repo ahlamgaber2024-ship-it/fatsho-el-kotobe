@@ -1,12 +1,15 @@
-const CACHE_NAME = 'fattishu-al-kutub-v17';
+const CACHE_NAME = 'fattishu-al-kutub-v18';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './favicon.png?v=17',
-  './1797779182892.jpg?v=17',
-  './icons/icon-192.png?v=17',
-  './icons/icon-512.png?v=17',
+  './favicon-16.png?v=18',
+  './favicon-32.png?v=18',
+  './favicon.png?v=18',
+  './1797779182892.jpg?v=18',
+  './icons/apple-touch-icon-180.png?v=18',
+  './icons/icon-192.png?v=18',
+  './icons/icon-512.png?v=18',
   './audio/ambient.mp3?v=16',
   './fathers-1.html',
   './fathers-2.html',

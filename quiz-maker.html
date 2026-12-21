@@ -434,9 +434,13 @@
           startQuizSession(quiz.title, quiz.timerSec, quiz.questionIds);
         });
         row.querySelector('[data-del]').addEventListener('click', () => {
-          setSavedQuizzes(getSavedQuizzes().filter((x) => x.id !== quiz.id));
-          renderSavedQuizzes();
-          showToast('تم حذف المسابقة');
+          try {
+            setSavedQuizzes(getSavedQuizzes().filter((x) => x.id !== quiz.id));
+            renderSavedQuizzes();
+            showToast('تم حذف المسابقة');
+          } catch (_) {
+            showToast('تعذر حذف المسابقة من المتصفح');
+          }
         });
         savedQuizzesList.appendChild(row);
       });
@@ -448,21 +452,25 @@
         showToast('حددي سؤالًا واحدًا على الأقل قبل الحفظ');
         return;
       }
-      const sec = syncTimer(timerSeconds.value);
-      const title = (quizTitle.value || '').trim() || `مسابقة (${ids.length} سؤال)`;
-      const list = getSavedQuizzes();
-      const record = {
-        id: `quiz_${Date.now()}`,
-        title,
-        category: categoryFilter.value,
-        timerSec: sec,
-        questionIds: ids,
-        savedAt: new Date().toISOString()
-      };
-      list.unshift(record);
-      setSavedQuizzes(list);
-      renderSavedQuizzes();
-      showToast(`تم حفظ «${title}» بوقت ${sec} ثانية`);
+      try {
+        const sec = syncTimer(timerSeconds.value);
+        const title = (quizTitle.value || '').trim() || `مسابقة (${ids.length} سؤال)`;
+        const list = getSavedQuizzes();
+        const record = {
+          id: `quiz_${Date.now()}`,
+          title,
+          category: categoryFilter.value,
+          timerSec: sec,
+          questionIds: ids,
+          savedAt: new Date().toISOString()
+        };
+        list.unshift(record);
+        setSavedQuizzes(list);
+        renderSavedQuizzes();
+        showToast(`تم حفظ «${title}» بوقت ${sec} ثانية`);
+      } catch (err) {
+        showToast('تعذر الحفظ في المتصفح');
+      }
     });
 
     // Quiz player modal with 1-60s countdown
@@ -559,7 +567,7 @@
       playModal.style.display = 'none';
     });
 
-        renderSavedQuizzes();
+    renderSavedQuizzes();
     loadQuestions();
   </script>
 </body>

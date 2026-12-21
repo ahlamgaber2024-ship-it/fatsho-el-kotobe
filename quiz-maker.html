@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عمل مسابقة - فتشوا الكتب</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#24113a" />
+  <style>
+    :root {
+      --bg: #f6f3fb;
+      --card: #ffffff;
+      --primary: #4c2a85;
+      --primary-dark: #2c1554;
+      --gold: #d4af37;
+      --border: #e2d9f3;
+      --text: #1f1633;
+      --muted: #6b5f85;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 96px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(44, 21, 84, 0.06);
+    }
+    label { display: block; font-weight: 700; margin: 10px 0 6px; font-size: 0.95rem; }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid #d5c9eb;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .timer-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+      align-items: center;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      border: 1px solid #cbbbe8;
+      background: #f4effc;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-start {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #4c2a85, #673ab7);
+      color: #fff;
+    }
+    .btn-save { background: #ede7f6; color: var(--primary-dark); border: 1px solid #c9b8ea; }
+    .btn-clear { background: #f3f0f8; color: #4b435c; border: 1px solid #dcd5ea; }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .q-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+    .q-card.selected { border-color: var(--primary); background: #faf7ff; }
+    .q-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .q-card.selected .q-check { background: var(--primary); }
+    .q-cat { font-size: 0.82rem; color: var(--primary); font-weight: 700; margin-bottom: 4px; }
+    .q-text { font-size: 1rem; font-weight: 700; line-height: 1.5; }
+    .saved-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      background: #fcfaff;
+    }
+    .mini-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-inline-start: 6px;
+    }
+    .mini-load { background: var(--primary); color: #fff; }
+    .mini-del { background: #fee2e2; color: #991b1b; }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f1633;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: none;
+      z-index: 999;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 10, 38, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 20px;
+      color: var(--text);
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: right;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8f5fc;
+      margin-bottom: 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="wrap">
+    <form id="quizBuilderForm" class="card">
+      <label for="quizTitle">اسم المسابقة</label>
+      <input id="quizTitle" type="text" placeholder="مثال: مسابقة الشباب الأسبوعية" />
+
+      <label for="categoryFilter">القسم</label>
+      <select id="categoryFilter">
+        <option value="ALL">كل الأقسام</option>
+        <option value="سير القديسين">😇 سير القديسين</option>
+        <option value="الكتاب المقدس">📖 الكتاب المقدس</option>
+        <option value="أقوال الآباء">✝️ أقوال الآباء</option>
+        <option value="ألغاز">🧩 ألغاز</option>
+      </select>
+
+      <label for="searchInput">البحث في نص السؤال</label>
+      <input id="searchInput" type="text" placeholder="ابحثي في نص السؤال..." />
+
+      <label for="timerSeconds">وقت المسابقة لكل سؤال (من 1 إلى 60 ثانية)</label>
+      <div class="timer-row">
+        <input id="timerSlider" type="range" min="1" max="60" value="30" />
+        <input id="timerSeconds" type="number" min="1" max="60" value="30" />
+      </div>
+      <div class="chips" id="timerPresets">
+        <button type="button" class="chip" data-sec="5">5ث</button>
+        <button type="button" class="chip" data-sec="10">10ث</button>
+        <button type="button" class="chip" data-sec="15">15ث</button>
+        <button type="button" class="chip" data-sec="30">30ث</button>
+        <button type="button" class="chip" data-sec="45">45ث</button>
+        <button type="button" class="chip" data-sec="60">60ث</button>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-start">ابدئي المسابقة الآن</button>
+        <button type="button" id="saveQuizBtn" class="btn btn-save">حفظ المسابقة</button>
+        <button type="button" id="clearSelectionBtn" class="btn btn-clear">إلغاء التحديد</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <div class="meta-bar">
+        <span id="selectedCount">المحدد: 0 سؤال</span>
+        <span id="visibleCount">المعروض: 0</span>
+      </div>
+      <div id="questionsContainer"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:1.05rem;">المسابقات المحفوظة</h3>
+      <div id="savedQuizzesList"></div>
+    </div>
+  </div>
+
+  <div id="playModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="playTitle">مسابقة</strong>
+        <span id="playTimer" style="background:#ede7f6;color:#2c1554;padding:5px 12px;border-radius:999px;font-weight:800;">30ث</span>
+      </div>
+      <div id="playProgress" style="font-size:0.85rem;color:#6b5f85;margin-bottom:8px;"></div>
+      <div id="playQuestion" style="font-size:1.08rem;font-weight:800;margin-bottom:12px;"></div>
+      <div id="playOptions"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;">
+        <button type="button" id="closePlayBtn" class="btn btn-clear" style="padding:9px 14px;">إغلاق</button>
+        <button type="button" id="nextPlayBtn" class="btn btn-save" style="padding:9px 14px;">التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAVED_QUIZZES_KEY = 'fattesho_saved_quizzes_v1';
+    const FALLBACK_QUESTIONS = [
+      { id: 's1', category: 'سير القديسين', question: 'من هو القديس الذي يُلقب بـ «كوكب البرية» في الكنيسة القبطية؟', options: ['الأنبا بيشوى', 'الأنبا أنطونيوس', 'الأنبا مقار', 'الأنبا شنودة'], answer: 0 },
+      { id: 's2', category: 'سير القديسين', question: 'من هو مؤسس الرهبنة الشركة (الشركة الرهبانية) في صعيد مصر؟', options: ['الأنبا باخوميوس', 'الأنبا بولا', 'الأنبا أرسانيوس', 'الأنبا موسى'], answer: 0 },
+      { id: 'b1', category: 'الكتاب المقدس', question: 'كم عدد أسفار العهد الجديد؟', options: ['27 سفراً', '39 سفراً', '46 سفراً', '66 سفراً'], answer: 0 },
+      { id: 'f1', category: 'أقوال الآباء', question: 'من القائل: «لا يوجد أحد يُضار إلا من نفسه»؟', options: ['القديس يوحنا ذهبي الفم', 'القديس أثناسيوس', 'القديس كيرلس', 'القديس أغسطينوس'], answer: 0 },
+      { id: 'r1', category: 'ألغاز', question: 'من هو النبي الذي ابتلعه الحوت ثلاثة أيام؟', options: ['يونان النبي', 'إيليا النبي', 'دانيال النبي', 'إشعياء النبي'], answer: 0 }
+    ];
+
+    let allQuestions = [];
+    let selectedIds = new Set();
+
+    const quizTitle = document.getElementById('quizTitle');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const searchInput = document.getElementById('searchInput');
+    const timerSlider = document.getElementById('timerSlider');
+    const timerSeconds = document.getElementById('timerSeconds');
+    const questionsContainer = document.getElementById('questionsContainer');
+    const savedQuizzesList = document.getElementById('savedQuizzesList');
+    const selectedCount = document.getElementById('selectedCount');
+    const visibleCount = document.getElementById('visibleCount');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+    }
+
+    function clampTimer(val) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return 30;
+      return Math.min(60, Math.max(1, n));
+    }
+
+    function syncTimer(val) {
+      const sec = clampTimer(val);
+      timerSlider.value = sec;
+      timerSeconds.value = sec;
+      document.querySelectorAll('#timerPresets .chip').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.sec) === sec);
+      });
+      return sec;
+    }
+
+    timerSlider.addEventListener('input', () => syncTimer(timerSlider.value));
+    timerSeconds.addEventListener('change', () => syncTimer(timerSeconds.value));
+    document.querySelectorAll('#timerPresets .chip').forEach((btn) => {
+      btn.addEventListener('click', () => syncTimer(btn.dataset.sec));
+    });
+    syncTimer(30);
+
+    function normalizeQuestions(rawList, fallbackCat) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map((item, idx) => ({
+        id: String(item.id || `${fallbackCat}_${idx}`),
+        category: item.category || fallbackCat,
+        question: item.question || item.q || item.text || '',
+        options: Array.isArray(item.options) && item.options.length ? item.options : ['صح', 'خطأ'],
+        answer: typeof item.answer === 'number' ? item.answer : 0
+      })).filter((q) => q.question.trim().length > 0);
+    }
+
+    async function loadQuestions() {
+      const sources = [
+        ['/data/saints_questions_40.json', 'سير القديسين'],
+        ['/data/bible_questions_31.json', 'الكتاب المقدس'],
+        ['/data/fathers_quotes_40.json', 'أقوال الآباء'],
+        ['/data/riddles_part_1.json', 'ألغاز'],
+        ['/data/riddles_part_2.json', 'ألغاز']
+      ];
+      const loaded = [];
+      for (const [url, cat] of sources) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const json = await res.json();
+            loaded.push(...normalizeQuestions(Array.isArray(json) ? json : (json.questions || []), cat));
+          }
+        } catch (_) {}
+      }
+      allQuestions = loaded.length ? loaded : FALLBACK_QUESTIONS;
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const cat = categoryFilter.value;
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = allQuestions.filter((q) => {
+        const matchCat = cat === 'ALL' || q.category === cat;
+        const matchTerm = !term || q.question.toLowerCase().includes(term);
+        return matchCat && matchTerm;
+      });
+
+      visibleCount.textContent = `المعروض: ${filtered.length}`;
+      selectedCount.textContent = `المحدد: ${selectedIds.size} سؤال`;
+
+      questionsContainer.innerHTML = '';
+      filtered.forEach((q) => {
+        const isSel = selectedIds.has(q.id);
+        const div = document.createElement('div');
+        div.className = `q-card ${isSel ? 'selected' : ''}`;
+        div.innerHTML = `
+          <div class="q-check">${isSel ? '✓' : ''}</div>
+          <div>
+            <div class="q-cat">${q.category}</div>
+            <div class="q-text">${q.question}</div>
+          </div>
+        `;
+        div.addEventListener('click', () => {
+          if (selectedIds.has(q.id)) selectedIds.delete(q.id);
+          else selectedIds.add(q.id);
+          renderQuestions();
+        });
+        questionsContainer.appendChild(div);
+      });
+    }
+
+    categoryFilter.addEventListener('change', renderQuestions);
+    searchInput.addEventListener('input', renderQuestions);
+
+    document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+      selectedIds.clear();
+      renderQuestions();
+      showToast('تم إلغاء التحديد');
+    });
+
+    function getSavedQuizzes() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SAVED_QUIZZES_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setSavedQuizzes(arr) {
+      localStorage.setItem(SAVED_QUIZZES_KEY, JSON.stringify(arr));
+    }
+
+    function renderSavedQuizzes() {
+      const list = getSavedQuizzes();
+      savedQuizzesList.innerHTML = '';
+      if (!list.length) {
+        savedQuizzesList.innerHTML = '<div style="color:#6b5f85;font-size:0.9rem;">لا توجد مسابقات محفوظة بعد.</div>';
+        return;
+      }
+      list.forEach((quiz) => {
+        const row = document.createElement('div');
+        row.className = 'saved-item';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:800;">${quiz.title}</div>
+            <div style="font-size:0.82rem;color:#6b5f85;">${quiz.questionIds.length} سؤال • الوقت: ${quiz.timerSec} ثانية</div>
+          </div>
+          <div>
+            <button type="button" class="mini-btn mini-load" data-id="${quiz.id}">تشغيل</button>
+            <button type="button" class="mini-btn mini-del" data-del="${quiz.id}">حذف</button>
+          </div>
+        `;
+        row.querySelector('[data-id]').addEventListener('click', () => {
+          quizTitle.value = quiz.title;
+          syncTimer(quiz.timerSec);
+          selectedIds = new Set(quiz.questionIds);
+          renderQuestions();
+          startQuizSession(quiz.title, quiz.timerSec, quiz.questionIds);
+        });
+        row.querySelector('[data-del]').addEventListener('click', () => {
+          setSavedQuizzes(getSavedQuizzes().filter((x) => x.id !== quiz.id));
+          renderSavedQuizzes();
+          showToast('تم حذف المسابقة');
+        });
+        savedQuizzesList.appendChild(row);
+      });
+    }
+
+    document.getElementById('saveQuizBtn').addEventListener('click', () => {
+      const ids = Array.from(selectedIds);
+      if (!ids.length) {
+        showToast('حددي سؤالًا واحدًا على الأقل قبل الحفظ');
+        return;
+      }
+      const sec = syncTimer(timerSeconds.value);
+      const title = (quizTitle.value || '').trim() || `مسابقة (${ids.length} سؤال)`;
+      const list = getSavedQuizzes();
+      const record = {
+        id: `quiz_${Date.now()}`,
+        title,
+        category: categoryFilter.value,
+        timerSec: sec,
+        questionIds: ids,
+        savedAt: new Date().toISOString()
+      };
+      list.unshift(record);
+      setSavedQuizzes(list);
+      renderSavedQuizzes();
+      showToast(`تم حفظ «${title}» بوقت ${sec} ثانية`);
+    });
+
+    // Quiz player modal with 1-60s countdown
+    const playModal = document.getElementById('playModal');
+    const playTitle = document.getElementById('playTitle');
+    const playTimer = document.getElementById('playTimer');
+    const playProgress = document.getElementById('playProgress');
+    const playQuestion = document.getElementById('playQuestion');
+    const playOptions = document.getElementById('playOptions');
+    let session = null;
+    let countdown = null;
+
+    function stopCountdown() {
+      if (countdown) {
+        clearInterval(countdown);
+        countdown = null;
+      }
+    }
+
+    function renderSessionQuestion() {
+      stopCountdown();
+      const q = session.questions[session.index];
+      playProgress.textContent = `السؤال ${session.index + 1} من ${session.questions.length}`;
+      playQuestion.textContent = q.question;
+      playOptions.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          stopCountdown();
+          playOptions.querySelectorAll('.opt-btn').forEach((b, i) => {
+            if (i === q.answer) b.classList.add('correct');
+            else if (i === idx) b.classList.add('wrong');
+            b.disabled = true;
+          });
+        });
+        playOptions.appendChild(btn);
+      });
+
+      let remaining = session.timerSec;
+      playTimer.textContent = `${remaining}ث`;
+      countdown = setInterval(() => {
+        remaining -= 1;
+        playTimer.textContent = `${Math.max(0, remaining)}ث`;
+        if (remaining <= 0) {
+          stopCountdown();
+          const corr = playOptions.querySelectorAll('.opt-btn')[q.answer];
+          if (corr) corr.classList.add('correct');
+        }
+      }, 1000);
+    }
+
+    function startQuizSession(title, sec, ids) {
+      const map = new Map(allQuestions.map((q) => [q.id, q]));
+      const qs = ids.map((id) => map.get(id)).filter(Boolean);
+      if (!qs.length) {
+        showToast('لا توجد أسئلة مطابقة للتشغيل');
+        return;
+      }
+      session = { title, timerSec: clampTimer(sec), questions: qs, index: 0 };
+      playTitle.textContent = `${title} (${session.timerSec}ث)`;
+      playModal.style.display = 'flex';
+      renderSessionQuestion();
+    }
+
+    document.getElementById('quizBuilderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ids = Array.from(selectedIds);
+      if (!ids.length) {
+        showToast('حددي سؤالًا واحدًا على الأقل لبدء المسابقة');
+        return;
+      }
+      const sec = syncTimer(timerSeconds.value);
+      const title = (quizTitle.value || '').trim() || 'مسابقة مخصصة';
+      startQuizSession(title, sec, ids);
+    });
+
+    document.getElementById('nextPlayBtn').addEventListener('click', () => {
+      if (!session) return;
+      if (session.index + 1 < session.questions.length) {
+        session.index += 1;
+        renderSessionQuestion();
+      } else {
+        stopCountdown();
+        playModal.style.display = 'none';
+        showToast('انتهت المسابقة!');
+      }
+    });
+
+    document.getElementById('closePlayBtn').addEventListener('click', () => {
+      stopCountdown();
+      playModal.style.display = 'none';
+    });
+
+    rende

@@ -1,1 +1,9 @@
-{ "$schema": "node_modules/wrangler/config-schema.json", "name": "fatsho-el-kotobe", "compatibility_date": "2026-12-17", "assets": { "directory": "." } }
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fatsho-el-kotobe",
+  "compatibility_date": "2026-12-21",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  }
+}

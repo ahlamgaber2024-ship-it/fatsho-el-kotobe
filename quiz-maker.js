@@ -47,7 +47,10 @@ function generateQuizCode() {
 
 function buildShareUrl(quiz) {
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
-    c: quiz.code, t: quiz.title, s: quiz.timerSec, q: quiz.questionIds
+    c: quiz.code,
+    t: quiz.title,
+    s: quiz.timerSec,
+    q: quiz.questionIds
   }))));
   return `${window.location.origin}${window.location.pathname}?quiz=${encodeURIComponent(payload)}`;
 }
@@ -88,7 +91,8 @@ setCoins(getCoins());
 function clampTimer(val) { const n = parseInt(val, 10); return Number.isNaN(n) ? 30 : Math.min(60, Math.max(1, n)); }
 function syncTimer(val) {
   const sec = clampTimer(val);
-  timerSlider.value = sec; timerSeconds.value = sec;
+  timerSlider.value = sec;
+  timerSeconds.value = sec;
   document.querySelectorAll('#timerPresets .chip').forEach((b) => b.classList.toggle('active', Number(b.dataset.sec) === sec));
   return sec;
 }
@@ -157,7 +161,11 @@ function renderQuestions() {
     const div = document.createElement('div');
     div.className = `q-card ${isSel ? 'selected' : ''}`;
     div.innerHTML = `<div class="q-check">${isSel ? '✓' : ''}</div><div><div class="q-cat">${q.category}</div><div class="q-text">${q.question}</div></div>`;
-    div.addEventListener('click', () => { if (selectedIds.has(q.id)) selectedIds.delete(q.id); else selectedIds.add(q.id); renderQuestions(); });
+    div.addEventListener('click', () => {
+      if (selectedIds.has(q.id)) selectedIds.delete(q.id);
+      else selectedIds.add(q.id);
+      renderQuestions();
+    });
     questionsContainer.appendChild(div);
   });
 }
@@ -189,7 +197,10 @@ function buildSavedHtml(list) {
   return list.map((q) => `
     <div class="saved-item">
       <div class="saved-item-top">
-        <div><div style="font-weight:800;">${q.title}</div><div style="font-size:0.82rem;color:#6b5f85;">${q.questionIds.length} سؤال • الوقت: ${q.timerSec} ثانية</div></div>
+        <div>
+          <div style="font-weight:800;">${q.title}</div>
+          <div style="font-size:0.82rem;color:#6b5f85;">${q.questionIds.length} سؤال • الوقت: ${q.timerSec} ثانية</div>
+        </div>
         <span class="code-tag">${q.code}</span>
       </div>
       <div class="saved-actions">
@@ -206,13 +217,17 @@ function bindSavedEvents(container) {
     const q = getSavedQuizzes().find((x) => x.id === b.dataset.id);
     if (!q) return;
     savedModal.style.display = 'none';
-    quizTitle.value = q.title; syncTimer(q.timerSec); selectedIds = new Set(q.questionIds);
-    renderQuestions(); startQuizSession(q.title, q.timerSec, q.questionIds);
+    quizTitle.value = q.title;
+    syncTimer(q.timerSec);
+    selectedIds = new Set(q.questionIds);
+    renderQuestions();
+    startQuizSession(q.title, q.timerSec, q.questionIds);
   }));
   container.querySelectorAll('[data-qr]').forEach((b) => b.addEventListener('click', () => {
     const q = getSavedQuizzes().find((x) => x.id === b.dataset.qr);
     if (!q) return;
-    savedModal.style.display = 'none'; openQrModal(q);
+    savedModal.style.display = 'none';
+    openQrModal(q);
   }));
   container.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
     try { setSavedQuizzes(getSavedQuizzes().filter((x) => x.id !== b.dataset.del)); renderSavedQuizzes(); showToast('تم حذف المسابقة'); }
@@ -224,8 +239,10 @@ function renderSavedQuizzes() {
   const list = getSavedQuizzes();
   savedBadgeCount.textContent = String(list.length);
   const html = buildSavedHtml(list);
-  savedQuizzesList.innerHTML = html; savedQuizzesModalList.innerHTML = html;
-  bindSavedEvents(savedQuizzesList); bindSavedEvents(savedQuizzesModalList);
+  savedQuizzesList.innerHTML = html;
+  savedQuizzesModalList.innerHTML = html;
+  bindSavedEvents(savedQuizzesList);
+  bindSavedEvents(savedQuizzesModalList);
 }
 
 document.getElementById('openSavedModalBtn').addEventListener('click', () => { renderSavedQuizzes(); savedModal.style.display = 'flex'; });
@@ -237,7 +254,14 @@ document.getElementById('saveQuizBtn').addEventListener('click', () => {
   try {
     const sec = syncTimer(timerSeconds.value);
     const title = (quizTitle.value || '').trim() || `مسابقة (${ids.length} سؤال)`;
-    const record = { id: `quiz_${Date.now()}`, code: generateQuizCode(), title, timerSec: sec, questionIds: ids, savedAt: new Date().toISOString() };
+    const record = {
+      id: `quiz_${Date.now()}`,
+      code: generateQuizCode(),
+      title,
+      timerSec: sec,
+      questionIds: ids,
+      savedAt: new Date().toISOString()
+    };
     const list = getSavedQuizzes();
     list.unshift(record);
     setSavedQuizzes(list);
@@ -262,19 +286,29 @@ function renderSessionQuestion() {
   opts.innerHTML = '';
   q.options.forEach((opt, idx) => {
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = opt;
+    btn.type = 'button';
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
     btn.addEventListener('click', () => {
       if (answered) return;
-      answered = true; stopCountdown();
+      answered = true;
+      stopCountdown();
       const isCorrect = idx === q.answer;
-      opts.querySelectorAll('.opt-btn').forEach((b, i) => { if (i === q.answer) b.classList.add('correct'); else if (i === idx) b.classList.add('wrong'); b.disabled = true; });
+      opts.querySelectorAll('.opt-btn').forEach((b, i) => {
+        if (i === q.answer) b.classList.add('correct');
+        else if (i === idx) b.classList.add('wrong');
+        b.disabled = true;
+      });
       if (isCorrect) {
         session.earnedInSession += COIN_PER_CORRECT;
         const total = addCoins(COIN_PER_CORRECT);
         rewardNote.textContent = `🎉 إجابة صحيحة! كسبتِ ${COIN_PER_CORRECT} كوين (الرصيد: ${total})`;
         rewardNote.style.display = 'block';
         showToast(`🪙 +${COIN_PER_CORRECT} كوين!`);
-      } else { rewardNote.textContent = 'إجابة غير صحيحة.'; rewardNote.style.display = 'block'; }
+      } else {
+        rewardNote.textContent = 'إجابة غير صحيحة.';
+        rewardNote.style.display = 'block';
+      }
     });
     opts.appendChild(btn);
   });
@@ -288,7 +322,8 @@ function renderSessionQuestion() {
       if (!answered) {
         answered = true;
         opts.querySelectorAll('.opt-btn').forEach((b, i) => { if (i === q.answer) b.classList.add('correct'); b.disabled = true; });
-        rewardNote.textContent = 'انتهى الوقت.'; rewardNote.style.display = 'block';
+        rewardNote.textContent = 'انتهى الوقت.';
+        rewardNote.style.display = 'block';
       }
     }
   }, 1000);

@@ -544,12 +544,12 @@
         <div id="builderQrBox"></div>
       </div>
 
-      <div id="pickerList"></div>
-
-      <div class="builder-card" style="margin-top:16px;">
-        <div class="field-label">المسابقات المحفوظة</div>
+      <div class="builder-card" style="margin-top:12px;">
+        <div class="field-label">✅ المسابقات التي تم حفظها</div>
         <div id="savedQuizzesList"></div>
       </div>
+
+      <div id="pickerList"></div>
     </section>
 
     <!-- المحفظة -->
@@ -653,7 +653,10 @@
   </div>
 
   <!-- مشغل موسيقى الخلفية -->
-  <audio id="bgMusic" loop preload="none">
+  <audio id="bgMusic" loop preload="auto">
+    <source src="./audio/bg_music.mpeg" type="video/mpeg" />
+    <source src="./appmusic.mpeg" type="video/mpeg" />
+    <source src="./video_1.mpeg" type="video/mpeg" />
     <source src="./audio/bg_music.mp3" type="audio/mpeg" />
   </audio>
 
@@ -750,7 +753,7 @@
       selected: new Set(),
       activeList: [],
       activeTitle: "",
-      activeMode: "bank", // "bank" | "quiz"
+      activeMode: "bank",
       activeTimer: null,
       idx: 0,
       left: 10,
@@ -776,7 +779,6 @@
       } catch (_) {}
     }
 
-    // خلط عشوائي (Fisher-Yates)
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -786,7 +788,6 @@
       return copy;
     }
 
-    // خلط ترتيب الاختيارات مع الحفاظ على مكان الإجابة الصحيحة
     function shuffleQuestionOptions(q) {
       const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
       const shuffled = shuffleArray(indexed);
@@ -797,7 +798,6 @@
       };
     }
 
-    // توليد كود مسابقة مكون من حروف وأرقام
     function generateQuizCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "FK-";
@@ -869,10 +869,17 @@
           collected.push(...normalizeQuestions(data, src.section));
         } catch (_) {}
       }
-      if (collected.length > 0) {
+      const validSections = new Set(SECTIONS.map(s => s.name));
+      const routed = collected.map(q => ({
+        ...q,
+        section: validSections.has(q.section) ? q.section : resolveSectionName(q.section, "أسئلة في الكتاب المقدس")
+      }));
+      if (routed.length > 0) {
         const seen = new Set();
-        const customQuestions = state.bank.filter(q => String(q.id).startsWith("custom-"));
-        const fresh = collected.filter(q => {
+        const customQuestions = state.bank
+          .filter(q => String(q.id).startsWith("custom-"))
+          .map(q => ({ ...q, section: validSections.has(q.section) ? q.section : SECTIONS[0].name }));
+        const fresh = routed.filter(q => {
           const key = `${q.section}::${q.question.trim()}`;
           if (seen.has(key)) return false;
           seen.add(key);
@@ -883,7 +890,6 @@
       }
     }
 
-    // موسيقى هادئة ومؤثرات صوتية
     let musicCtx = null;
     let musicInterval = null;
     function startSynthMusic() {
@@ -892,7 +898,6 @@
       if (audioEl) {
         audioEl.volume = 0.25;
         audioEl.play().catch(() => {
-          // تشغيل لحن هادئ احتياطي عبر Web Audio API إذا لم يتوفر ملف mp3
           try {
             musicCtx = new (window.AudioContext || window.webkitAudioContext)();
             const notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
@@ -1022,7 +1027,6 @@
     }
 
     function startQuiz(list, title, sec, mode = "quiz") {
-      // ترتيب عشوائي للأسئلة + ترتيب عشوائي للاختيارات في كل مرة
       state.activeList = shuffleArray(list).map(shuffleQuestionOptions);
       state.activeTitle = title;
       state.activeMode = mode;
@@ -1100,7 +1104,6 @@
       document.getElementById("nextBtn").addEventListener("click", () => { state.idx++; renderQuestion(); });
     }
 
-    // طباعة أي مسابقة أو قائمة أسئلة PDF
     function printQuizToPdf(title, questions, code = "") {
       const win = window.open("", "_blank");
       if (!win) return alert("يرجى السماح بفتح النوافذ المنبثقة للطباعة.");
@@ -1208,7 +1211,11 @@
       document.getElementById("savedQuizzesList").innerHTML = state.quizzes.map((qz, i) => `
         <div class="saved-quiz-row">
           <div class="saved-quiz-head">
-            <div><strong>${qz.title}</strong> (${qz.questions.length} سؤال)</div>
+            <div>
+              <span class="timer-badge" style="background:#e6f7ef;color:#126940;margin-left:6px;">✅ محفوظة</span>
+              <strong>${qz.title}</strong> (${qz.questions.length} سؤال)
+              ${qz.savedAt ? `<div class="user-answered" style="margin-top:2px;">حُفظت: ${qz.savedAt}</div>` : ""}
+            </div>
             <span class="code-badge">${qz.code || "بدون كود"}</span>
           </div>
           <div class="saved-quiz-actions">
@@ -1281,7 +1288,6 @@
       renderSections();
     }
 
-    // الأحداث
     document.getElementById("togglePassword")?.addEventListener("click", () => {
       const inp = document.getElementById("loginPassword");
       const next = inp.type === "password" ? "text" : "password";
@@ -1289,19 +1295,35 @@
       document.getElementById("togglePassword").textContent = next === "password" ? "إظهار" : "إخفاء";
     });
 
+    function enterAppAfterLogin(identifier, password) {
+      const cleanId = String(identifier || "").trim();
+      const cleanPass = String(password || "").trim();
+      const errEl = document.getElementById("loginError");
+      if (!cleanId) {
+        if (errEl) errEl.textContent = "اكتبي الاسم أو رقم الموبايل.";
+        return false;
+      }
+      if (!cleanPass) {
+        if (errEl) errEl.textContent = "اكتبي كلمة المرور.";
+        return false;
+      }
+      if (errEl) errEl.textContent = "";
+      state.user = cleanId;
+      try {
+        localStorage.setItem(KEYS.user, state.user);
+        localStorage.setItem("fk_pass_v20", cleanPass);
+      } catch (_) {}
+      syncLogin();
+      showView("viewSections");
+      openQuizFromQuery();
+      return true;
+    }
+
     document.getElementById("loginForm")?.addEventListener("submit", e => {
       e.preventDefault();
-      const val = document.getElementById("loginIdentifier").value.trim();
-      const errEl = document.getElementById("loginError");
-      if (!val) {
-        errEl.textContent = "اكتبي الاسم أو رقم الموبايل.";
-        return;
-      }
-      errEl.textContent = "";
-      state.user = val;
-      try { localStorage.setItem(KEYS.user, state.user); } catch (_) {}
-      syncLogin();
-      openQuizFromQuery();
+      const val = document.getElementById("loginIdentifier").value;
+      const pass = document.getElementById("loginPassword").value;
+      enterAppAfterLogin(val, pass);
     });
 
     document.getElementById("soundBtn")?.addEventListener("click", () => { state.sound = !state.sound; persist(); renderTop(); if (state.sound) beep(660); });
@@ -1351,14 +1373,14 @@
       if (!qs.length) return alert("اختاري سؤالًا واحدًا على الأقل.");
       const title = document.getElementById("customQuizTitle").value.trim() || "مسابقة مخصصة";
       const sec = Number(document.getElementById("customQuizTimer").value || 0);
-      const qz = { title, timer: sec, code: generateQuizCode(), questions: qs };
+      const qz = { title, timer: sec, code: generateQuizCode(), questions: qs, savedAt: new Date().toLocaleString("ar-EG") };
       state.quizzes.unshift(qz);
       persist();
       renderBuilder();
       renderShareBox("builderQrBox", qz);
+      alert(`تم حفظ المسابقة "${title}" بالكود ${qz.code} والـ QR Code.`);
     });
 
-    // أدوات المطور: مسابقة عشوائية
     document.getElementById("devOpenBuilderBtn")?.addEventListener("click", () => showView("viewBuilder"));
     document.getElementById("devGenerateRandomBtn")?.addEventListener("click", () => {
       const secName = document.getElementById("devRandomSection").value;
@@ -1374,7 +1396,6 @@
       renderShareBox("devQrBox", qz);
     });
 
-    // أدوات المطور: إضافة سؤال للبنك
     document.getElementById("developerQuizForm")?.addEventListener("submit", e => {
       e.preventDefault();
       const section = document.getElementById("developerSectionSelect").value || SECTIONS[0].name;
@@ -1390,7 +1411,6 @@
       alert("تمت إضافة السؤال إلى بنك الأسئلة بنجاح.");
     });
 
-    // المحفظة: تحويل وتصفير
     document.getElementById("transferBtn")?.addEventListener("click", () => {
       const target = document.getElementById("transferTarget").value.trim();
       const amount = Math.floor(Number(document.getElementById("transferAmount").value || 0));

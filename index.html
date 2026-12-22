@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f4f3fa" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="manifest" href="./manifest-v20.json" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=20" />
@@ -990,4 +990,87 @@
     document.getElementById("clearSelectionBtn")?.addEventListener("click", () => { state.selected.clear(); renderBuilder(); });
 
     document.getElementById("startCustomQuizBtn")?.addEventListener("click", () => {
-      const
+      const qs = state.bank.filter(q => state.selected.has(q.id));
+      if (!qs.length) return alert("اختاري سؤالًا واحدًا على الأقل.");
+      const title = document.getElementById("customQuizTitle").value.trim() || "مسابقة مخصصة";
+      const sec = Number(document.getElementById("customQuizTimer").value || 0);
+      startQuiz(qs, title, sec);
+    });
+
+    document.getElementById("saveCustomQuizBtn")?.addEventListener("click", () => {
+      const qs = state.bank.filter(q => state.selected.has(q.id));
+      if (!qs.length) return alert("اختاري سؤالًا واحدًا على الأقل.");
+      const title = document.getElementById("customQuizTitle").value.trim() || "مسابقة مخصصة";
+      const sec = Number(document.getElementById("customQuizTimer").value || 0);
+      state.quizzes.unshift({ title, timer: sec, questions: qs });
+      persist();
+      renderBuilder();
+    });
+
+    document.getElementById("developerQuizForm")?.addEventListener("submit", e => {
+      e.preventDefault();
+      const section = resolveSectionName(document.getElementById("developerQuizTitle").value.trim(), SECTIONS[0].name);
+      const question = document.getElementById("developerQuestionText").value.trim();
+      const options = document.getElementById("developerOptionsText").value.split(",").map(x => x.trim()).filter(Boolean);
+      const answer = Math.max(0, Math.min(options.length - 1, Number(document.getElementById("developerCorrectIndex").value || 1) - 1));
+      if (!question || options.length < 2) return alert("اكتبي السؤال واثنين على الأقل من الاختيارات.");
+      state.bank.push({ id: String(Date.now()), section, question, options, answer, explanation: "" });
+      persist();
+      renderAll();
+      e.target.reset();
+      alert("تمت إضافة السؤال للبنك.");
+    });
+
+    document.getElementById("reloadJsonBtn")?.addEventListener("click", async () => {
+      await loadQuestionsFromRepoJson();
+      renderAll();
+      alert(`تمت المزامنة: ${state.bank.length} سؤال.`);
+    });
+
+    document.getElementById("devQrBtn")?.addEventListener("click", () => {
+      const url = buildShareUrl();
+      document.getElementById("devQrBox").innerHTML = `<img alt="QR" width="180" height="180" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}" /><div class="user-answered">${url}</div>`;
+    });
+
+    document.getElementById("copyShareLinkBtn")?.addEventListener("click", async () => {
+      const url = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("تم نسخ رابط المسابقة.");
+      } catch (_) {
+        alert(url);
+      }
+    });
+
+    document.getElementById("logoutBtn")?.addEventListener("click", () => {
+      state.user = "";
+      try {
+        localStorage.removeItem(KEYS.user);
+      } catch (_) {}
+      syncLogin();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+
+    (async function initApp() {
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) await r.unregister();
+        }
+      } catch (_) {}
+
+      syncLogin();
+
+      try {
+        await loadQuestionsFromRepoJson();
+      } catch (_) {}
+
+      if (state.user) {
+        renderAll();
+        openQuizFromQuery();
+      }
+    })();
+  </script>
+</body>
+</html>

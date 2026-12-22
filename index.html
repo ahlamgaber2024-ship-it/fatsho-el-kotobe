@@ -3,405 +3,530 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>فتشو الكتب — مسابقات الكتاب المقدس</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="favicon.png" />
+  <meta name="theme-color" content="#f4f3fa" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest-v20.json" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=20" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png?v=20" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-180.png?v=20" />
+  <title>فتشوا الكتب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f5f3ff;
-      --card: #ffffff;
-      --text: #1e1b4b;
-      --muted: #64748b;
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --border: #e2e8f0;
+      --bg: #f4f3fa;
+      --surface: #ffffff;
+      --surface-soft: #ebe8f7;
+      --ink: #171622;
+      --muted: #6c6a7d;
+      --line: #e4e1f0;
+      --accent: #4a3df0;
+      --gold-bg: #fff6d6;
+      --gold-line: #f0d77c;
+      --gold-ink: #8a6400;
+      --ok: #1f9d63;
+      --bad: #d64550;
+      --shadow: 0 8px 24px rgba(34, 28, 74, 0.06);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 14px 14px 96px;
+    }
+
+    body.login-required #appShell,
+    body.login-required .bottom-nav { display: none; }
+    body:not(.login-required) #loginPage { display: none; }
+
+    .login-page {
+      min-height: calc(100vh - 28px);
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 40px rgba(34, 28, 74, 0.12);
+      text-align: center;
+    }
+
+    .login-icon { width: 112px; height: 112px; object-fit: contain; margin: 0 auto 14px; display: block; }
+    .login-card h1 { font-size: 1.55rem; margin-bottom: 4px; color: var(--ink); }
+    .login-subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
+    .login-field { text-align: right; margin-bottom: 14px; }
+    .login-field label { display: block; margin-bottom: 6px; font-size: 0.88rem; font-weight: 800; }
+
+    .login-field input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      background: #faf9fe;
+      color: var(--ink);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .login-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74, 61, 240, 0.1); }
+    .password-field { position: relative; }
+    .password-field input { padding-left: 68px; }
+
+    .toggle-password {
+      position: absolute;
+      left: 10px;
+      top: 39px;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .login-submit {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .login-error { min-height: 20px; color: var(--bad); font-size: 0.85rem; margin-top: 8px; }
+    .login-footer { margin-top: 18px; color: #000; font-size: 1.05rem; font-weight: 900; }
+
+    .app { max-width: 540px; margin: 0 auto; }
+
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
     }
-    .brand { font-weight: 800; font-size: 16px; color: var(--primary-dark); }
-    .pill { background: #eef2ff; color: var(--primary-dark); padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-    .btn {
-      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer;
-      background: var(--primary); color: #fff; font-size: 14px;
+
+    .top-left { display: flex; align-items: center; gap: 8px; }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold-bg);
+      border: 1.5px solid var(--gold-line);
+      color: var(--gold-ink);
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 6px 12px;
+      border-radius: 999px;
     }
-    .btn:hover { background: var(--primary-dark); }
-    .btn.secondary { background: #eef2ff; color: var(--primary-dark); }
-    .btn.danger { background: #fee2e2; color: var(--danger); }
-    .container { max-width: 720px; margin: 16px auto; padding: 0 14px; }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #f7f6fc;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .user-box { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .user-meta { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
+    .user-phone { font-weight: 800; font-size: 0.95rem; direction: ltr; }
+    .user-answered { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+
+    .purse-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #f5e6f8;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+
+    .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 4px 2px; }
+
+    .bank-pill {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 112px;
+      box-shadow: var(--shadow);
+    }
+
+    .bank-label { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .bank-num { font-size: 1.35rem; font-weight: 900; color: var(--accent); line-height: 1.15; }
+    .hero-titles { text-align: right; flex: 1; }
+    .hero-titles h1 { font-size: 1.85rem; font-weight: 900; line-height: 1.2; margin-bottom: 4px; }
+    .hero-titles p { font-size: 0.92rem; color: var(--muted); font-weight: 700; }
+
+    .timer-settings {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .setting-box { display: flex; flex-direction: column; gap: 6px; }
+    .setting-label { font-size: 0.84rem; font-weight: 800; color: var(--muted); }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-soft); padding: 4px; border-radius: 14px; }
+
+    .mode-btn {
+      font-family: inherit;
+      border: 0;
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .mode-btn.active { background: var(--surface); color: var(--accent); box-shadow: 0 2px 8px rgba(34, 28, 74, 0.08); }
+
+    .time-select {
+      font-family: inherit;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #faf9fe;
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .time-select:disabled { opacity: 0.55; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 205px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      font-size: 14px; margin-top: 6px; margin-bottom: 12px; background: #fff;
+
+    .card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(34, 28, 74, 0.1); }
+    .card-emoji { font-size: 2.8rem; line-height: 1; margin-bottom: 10px; }
+    .card-title { font-size: 1.35rem; font-weight: 900; line-height: 1.28; margin-bottom: 14px; color: var(--ink); }
+    .progress-wrap { width: 100%; }
+    .progress-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; direction: ltr; }
+    .progress-track { width: 100%; height: 7px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: var(--shadow);
     }
-    .option-btn {
-      width: 100%; text-align: right; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: #fff; margin-top: 8px; font-weight: 600; cursor: pointer;
+
+    .panel.active { display: block; }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .quiz-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    #viewQuiz.developer-quiz .quiz-controls { display: none; }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      padding: 9px 14px;
+      cursor: pointer;
+      background: var(--surface-soft);
+      color: var(--ink);
     }
-    .option-btn.correct { background: #dcfce7; border-color: var(--success); color: #14532d; }
-    .option-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
-    .hidden { display: none !important; }
+
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.danger { background: #fdecee; color: #9c1f29; border-color: #f3c2c7; }
+
+    .timer-badge { font-weight: 900; padding: 6px 12px; border-radius: 999px; background: #eef0ff; color: var(--accent); }
+    .q-text { font-size: 1.25rem; font-weight: 800; line-height: 1.55; margin-bottom: 14px; }
+    .opts { display: grid; gap: 10px; margin-bottom: 14px; }
+    .opt { font-family: inherit; text-align: right; font-size: 1.05rem; font-weight: 700; padding: 13px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+    .opt.ok { background: #e6f7ef; border-color: var(--ok); color: #126940; }
+    .opt.bad { background: #fdecee; border-color: var(--bad); color: #9c1f29; }
+
+    .list-item { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; background: #faf9fe; }
+    .builder-card { border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: #faf9fe; margin-bottom: 14px; }
+    .field-label { display: block; font-size: 0.88rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .text-input { font-family: inherit; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 0.96rem; font-weight: 700; margin-bottom: 10px; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    .picker-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fff;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .picker-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+    .picker-meta { font-size: 0.8rem; color: var(--accent); font-weight: 800; }
+
+    .saved-quiz-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fff;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: var(--card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
     }
+
+    .nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+
     .nav-btn {
-      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
-      padding: 6px 2px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: inherit;
+      border: 0;
+      background: transparent;
+      border-radius: 16px;
+      padding: 8px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
     }
-    .nav-btn.active { background: #eef2ff; color: var(--primary-dark); }
-    #qrBox { display: flex; justify-content: center; padding: 14px; background: #fff; border-radius: 14px; border: 1px dashed var(--border); }
-    .muted { color: var(--muted); font-size: 13px; }
+
+    .nav-btn.active { background: var(--surface-soft); color: var(--accent); }
+    .nav-btn span:first-child { font-size: 1.28rem; }
+
+    #devQrBox { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    #devQrBox img { border-radius: 14px; border: 1px solid var(--line); }
+
+    @media (max-width: 460px) { .timer-settings { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body>
-  <div class="topbar" id="topbar">
-    <div class="brand">📖 فتشو الكتب</div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span class="pill" id="scorePill">0 نقطة</span>
-      <button class="btn secondary" id="soundToggle" onclick="toggleSound()">🔊 الصوت</button>
-    </div>
-  </div>
+<body class="login-required">
+  <section id="loginPage" class="login-page" aria-label="تسجيل الدخول">
+    <form id="loginForm" class="login-card">
+      <img class="login-icon" src="./app-icon-192.png?v=20" alt="أيقونة فتشوا الكتب" />
+      <h1>فتشوا الكتب</h1>
+      <p class="login-subtitle">سجّل دخولك للبدء في المسابقات</p>
 
-  <!-- شاشة البداية / الدخول -->
-  <section class="container" id="screen-login">
-    <div class="card" style="text-align:center;padding:28px 18px;">
-      <h2 style="margin-top:0;">أهلاً بكِ في فتشو الكتب</h2>
-      <p class="muted">ابدئي من البداية أو أدخلي اسم المتسابق لبدء المسابقات والأقسام وتوليد QR Code.</p>
-      <input id="playerName" type="text" placeholder="اكتبي اسمك (مثال: أحلام جابر)" />
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button class="btn" onclick="startApp()">دخول وبدء التطبيق</button>
-        <button class="btn secondary" onclick="resetIntro()">إعادة ضبط البداية</button>
+      <div class="login-field">
+        <label for="loginIdentifier">الاسم أو رقم الموبايل</label>
+        <input id="loginIdentifier" name="identifier" type="text" autocomplete="username" placeholder="اكتب اسمك أو رقم موبايلك" required />
       </div>
-    </div>
+
+      <div class="login-field password-field">
+        <label for="loginPassword">كلمة المرور</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور" required />
+        <button id="togglePassword" class="toggle-password" type="button">إظهار</button>
+      </div>
+
+      <button class="login-submit" type="submit">دخول إلى المسابقات</button>
+      <div id="loginError" class="login-error" role="alert"></div>
+      <div class="login-footer">اعداد و تقديم د. أحلام جابر</div>
+    </form>
   </section>
 
-  <!-- التطبيق الرئيسي -->
-  <main class="container hidden" id="app-main">
-    <!-- الأقسام -->
-    <section id="tab-sections">
-      <div class="card">
-        <h3 style="margin-top:0;">أقسام الأسئلة</h3>
-        <p class="muted">اختاري قسمًا لبدء مسابقة مباشرة من أسئلته.</p>
-        <div class="grid" id="sectionsGrid"></div>
+  <div id="appShell" class="app">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="coin-pill">🪙 <span id="coinsCount">0</span></div>
+        <button id="soundBtn" class="icon-btn" type="button" title="الصوت">🔊</button>
       </div>
-      <div class="card">
-        <h4 style="margin-top:0;">مزامنة ملفات JSON من المستودع</h4>
-        <p class="muted">لو ملفات JSON موجودة في جذر المستودع، يمكنكِ تحميلها ودمجها مع الأسئلة الحالية.</p>
-        <button class="btn secondary" onclick="loadRepoJsonFiles()">تحميل ملفات JSON المتاحة</button>
-        <div id="jsonStatus" class="muted" style="margin-top:8px;"></div>
-      </div>
-    </section>
-
-    <!-- المسابقة -->
-    <section id="tab-quiz" class="hidden">
-      <div class="card" id="quizArea">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="pill" id="quizSectionLabel">قسم عام</span>
-          <span class="muted" id="quizProgress">سؤال 1</span>
+      <div class="user-box">
+        <div class="user-meta">
+          <span class="user-phone" id="userLabel">011****188</span>
+          <span class="user-answered"><span id="answeredTotal">0</span> سؤال مجاب</span>
         </div>
-        <h3 id="quizQuestion" style="margin:14px 0;"></h3>
-        <div id="quizOptions"></div>
-        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" onclick="nextQuestion()">السؤال التالي</button>
-          <button class="btn secondary" onclick="restartQuiz()">إعادة المسابقة</button>
+        <div class="purse-badge">👛</div>
+      </div>
+    </header>
+
+    <section id="viewSections">
+      <div class="hero">
+        <div class="bank-pill">
+          <div class="bank-label">بنك الأسئلة:</div>
+          <div class="bank-num" id="bankTotal">0</div>
+        </div>
+        <div class="hero-titles">
+          <h1>اختاري القسم</h1>
+          <p id="ruleHint">كل إجابة صحيحة خلال 10 ثوانٍ = 1 Coin</p>
         </div>
       </div>
+
+      <div class="timer-settings" aria-label="إعدادات وقت السؤال">
+        <div class="setting-box">
+          <span class="setting-label">نظام الوقت</span>
+          <div class="mode-switch">
+            <button id="modeTimedBtn" class="mode-btn active" type="button">بوقت</button>
+            <button id="modeUnlimitedBtn" class="mode-btn" type="button">بدون وقت</button>
+          </div>
+        </div>
+        <div class="setting-box">
+          <label class="setting-label" for="timePerQuestionSelect">وقت كل سؤال</label>
+          <select id="timePerQuestionSelect" class="time-select">
+            <option value="10">10 ثوانٍ</option>
+            <option value="15">15 ثانية</option>
+            <option value="20">20 ثانية</option>
+            <option value="30">30 ثانية</option>
+            <option value="45">45 ثانية</option>
+            <option value="60">60 ثانية</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="builder-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:900;font-size:1.05rem;">🎯 عمل مسابقة</div>
+          <div style="font-size:0.84rem;color:var(--muted);font-weight:700;">اختاري أي سؤال من أي قسم وابدئي مسابقتك</div>
+        </div>
+        <button id="openBuilderFromSections" class="btn primary" type="button">عمل مسابقة</button>
+      </div>
+
+      <main id="sectionsGrid" class="grid"></main>
     </section>
 
-    <!-- عمل مسابقة -->
-    <section id="tab-create" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">عمل مسابقة جديدة</h3>
-        <label>القسم</label>
-        <select id="newSection">
-          <option value="الكتاب المقدس">الكتاب المقدس</option>
-          <option value="سير القديسين">سير القديسين</option>
-          <option value="تاريخ الكنيسة">تاريخ الكنيسة</option>
-          <option value="أقوال الآباء">أقوال الآباء</option>
-          <option value="العقيدة المسيحية">العقيدة المسيحية</option>
-          <option value="الطقس الأرثوذكسي">الطقس الأرثوذكسي</option>
-          <option value="الفوازير">الفوازير</option>
+    <section id="viewQuiz" class="panel">
+      <div class="panel-top">
+        <button id="backToSections" class="btn" type="button">← الأقسام</button>
+        <strong id="quizSectionName"></strong>
+        <span id="timerText" class="timer-badge">10s</span>
+      </div>
+      <div class="quiz-controls">
+        <button id="quizModeToggleBtn" class="btn" type="button">الوضع: بوقت</button>
+        <select id="quizTimeSelect" class="time-select" style="width:auto;padding:7px 12px;">
+          <option value="10">10 ثوانٍ</option>
+          <option value="15">15 ثانية</option>
+          <option value="20">20 ثانية</option>
+          <option value="30">30 ثانية</option>
+          <option value="45">45 ثانية</option>
+          <option value="60">60 ثانية</option>
         </select>
-        <label>نص السؤال</label>
-        <input id="newQ" type="text" placeholder="اكتبي السؤال..." />
-        <label>الاختيارات (افصلي بينها بفاصلة)</label>
-        <input id="newOpts" type="text" placeholder="اختيار 1, اختيار 2, اختيار 3, اختيار 4" />
-        <label>رقم الاختيار الصحيح (يبدأ من 1)</label>
-        <input id="newCorrect" type="number" min="1" max="4" value="1" />
-        <button class="btn" onclick="addCustomQuestion()">إضافة السؤال للقسم</button>
       </div>
-      <div class="card">
-        <h4 style="margin-top:0;">المسابقات المحفوظة</h4>
-        <div id="savedList" class="muted">لا توجد أسئلة مضافة بعد.</div>
-      </div>
+      <div id="quizBody"></div>
     </section>
 
-    <!-- QR Code -->
-    <section id="tab-qr" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">توليد QR Code للمسابقة</h3>
-        <label>الرابط أو نص المسابقة</label>
-        <input id="qrInput" type="text" value="https://ahlamgaber2024-ship-it.github.io/fatsho-el-kotobe/" />
-        <button class="btn" onclick="renderQR()">توليد QR Code</button>
-        <div id="qrBox" style="margin-top:14px;"></div>
+    <section id="viewBank" class="panel">
+      <div class="panel-top">
+        <h3>بنك الأسئلة</h3>
+        <span id="bankSummaryBadge" class="timer-badge">0 سؤال</span>
       </div>
+      <div id="bankList"></div>
     </section>
 
-    <!-- المطور -->
-    <section id="tab-dev" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">إعدادات المطور</h3>
-        <p class="muted">المتسابق الحالي: <strong id="devPlayer">-</strong></p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn secondary" onclick="openLogin()">العودة لشاشة البداية</button>
-          <button class="btn danger" onclick="resetAllData()">إعادة ضبط النقاط والأسئلة المضافة</button>
+    <section id="viewBuilder" class="panel">
+      <div class="panel-top">
+        <h3>🎯 عمل مسابقة</h3>
+        <span id="selectedCountBadge" class="timer-badge">0 سؤال مختار</span>
+      </div>
+
+      <div class="builder-card">
+        <label class="field-label" for="customQuizTitle">اسم المسابقة</label>
+        <input id="customQuizTitle" class="text-input" type="text" placeholder="مثال: مسابقة الشباب الأسبوعية" />
+
+        <label class="field-label" for="customQuizTimer">الوقت لكل سؤال (ثوانٍ، 0 = بدون وقت)</label>
+        <input id="customQuizTimer" class="text-input" type="number" min="0" max="3600" value="30" />
+
+        <div class="filter-row">
+          <select id="pickerSectionFilter" class="time-select" style="flex:1;min-width:160px;">
+            <option value="all">كل الأقسام</option>
+          </select>
+          <input id="pickerSearchInput" class="text-input" style="flex:1;min-width:160px;margin-bottom:0;" type="text" placeholder="ابحثي في نص السؤال..." />
+        </div>
+
+        <div class="filter-row" style="margin-top:10px;margin-bottom:0;">
+          <button id="startCustomQuizBtn" class="btn primary" type="button">ابدئي المسابقة الآن</button>
+          <button id="saveCustomQuizBtn" class="btn" type="button">حفظ المسابقة</button>
+          <button id="clearSelectionBtn" class="btn" type="button">إلغاء التحديد</button>
         </div>
       </div>
+
+      <div id="pickerList"></div>
+
+      <div class="builder-card" style="margin-top:16px;">
+        <div class="field-label">المسابقات المحفوظة</div>
+        <div id="savedQuizzesList"></div>
+      </div>
     </section>
-  </main>
 
-  <nav class="bottom-nav hidden" id="bottomNav">
-    <button class="nav-btn active" data-tab="tab-sections" onclick="switchTab(this)">🏠<span>الأقسام</span></button>
-    <button class="nav-btn" data-tab="tab-quiz" onclick="switchTab(this)">🎯<span>المسابقة</span></button>
-    <button class="nav-btn" data-tab="tab-create" onclick="switchTab(this)">➕<span>عمل مسابقة</span></button>
-    <button class="nav-btn" data-tab="tab-qr" onclick="switchTab(this)">📱<span>QR Code</span></button>
-    <button class="nav-btn" data-tab="tab-dev" onclick="switchTab(this)">🛠️<span>المطور</span></button>
-  </nav>
+    <section id="viewDeveloper" class="panel">
+      <div class="panel-top">
+        <h3>🛠️ أدوات المطور</h3>
+      </div>
+      <div class="builder-card" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>الأسئلة المجابة: <strong id="developerAnswered">0</strong></div>
+        <div>الرصيد: <strong id="developerCoins">0</strong> Coin</div>
+      </div>
+      <form id="developerQuizForm" class="builder-card">
+        <label class="field-label" for="developerQuizTitle">اسم المسابقة أو القسم</label>
+        <input id="developerQuizTitle" class="text-input" type="text" maxlength="80" placeholder="مثال: مسابقة الآباء والطقس" />
 
-  <script>
-    const DEFAULT_QUESTIONS = [
-      { section: "الكتاب المقدس", q: "كم عدد أسفار الكتاب المقدس بعهديه؟", opts: ["66", "73", "72", "60"], answer: 1 },
-      { section: "سير القديسين", q: "من هو شفيع كنيسة مارمرقس بالإسكندرية؟", opts: ["القديس مرقس", "القديس بطرس", "القديس أنطونيوس", "القديس بولس"], answer: 0 },
-      { section: "تاريخ الكنيسة", q: "في أي مدينة انعقد مجمع نيقية عام 325م؟", opts: ["نيقية", "روما", "أورشليم", "أنطاكية"], answer: 0 },
-      { section: "أقوال الآباء", q: "من لُقب بكوكب البرية؟", opts: ["الأنبا أنطونيوس", "الأنبا بيشوي", "القديس أثناسيوس", "القديس باسيليوس"], answer: 0 },
-      { section: "العقيدة المسيحية", q: "ما هو سر التناول؟", opts: ["شركة الجسد والدم", "المعمودية", "المسحة", "الزواج"], answer: 0 },
-      { section: "الطقس الأرثوذكسي", q: "ما اسم اللحن الذي يُقال في بداية رفع بخور عشية وباكر؟", opts: ["تين ثينو", "إبؤورو", "أجيوس", "خين إفران"], answer: 0 },
-      { section: "الفوازير", q: "ما الشيء الذي يتكلم بكل اللغات دون أن يمتلك لسانًا؟", opts: ["الكتاب", "الصدى", "الريح", "الماء"], answer: 1 }
-    ];
+        <label class="field-label" for="developerQuestionText">نص السؤال</label>
+        <input id="developerQuestionText" class="text-input" type="text" placeholder="اكتبي نص السؤال" required />
 
-    let soundEnabled = true;
-    let score = Number(localStorage.getItem("fk_score") || 0);
-    let questions = JSON.parse(localStorage.getItem("fk_questions") || "null") || [...DEFAULT_QUESTIONS];
-    let activeQuiz = [...questions];
-    let currentIdx = 0;
-
-    function playTone(freq, duration = 0.16) {
-      if (!soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        gain.gain.value = 0.12;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById("soundToggle").textContent = soundEnabled ? "🔊 الصوت" : "🔇 مكتوم";
-      if (soundEnabled) playTone(660, 0.12);
-    }
-
-    function startApp() {
-      const name = (document.getElementById("playerName").value || "متسابق").trim();
-      localStorage.setItem("fk_player", name);
-      document.getElementById("devPlayer").textContent = name;
-      document.getElementById("screen-login").classList.add("hidden");
-      document.getElementById("app-main").classList.remove("hidden");
-      document.getElementById("bottomNav").classList.remove("hidden");
-      playTone(523, 0.14);
-      renderSections();
-      renderSaved();
-      renderQuestion();
-      renderQR();
-      updateScore();
-    }
-
-    function openLogin() {
-      document.getElementById("app-main").classList.add("hidden");
-      document.getElementById("bottomNav").classList.add("hidden");
-      document.getElementById("screen-login").classList.remove("hidden");
-    }
-
-    function resetIntro() {
-      localStorage.removeItem("fk_player");
-      document.getElementById("playerName").value = "";
-    }
-
-    function updateScore() {
-      document.getElementById("scorePill").textContent = `${score} نقطة`;
-      localStorage.setItem("fk_score", String(score));
-    }
-
-    function switchTab(btn) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const tab = btn.dataset.tab;
-      ["tab-sections", "tab-quiz", "tab-create", "tab-qr", "tab-dev"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", id !== tab);
-      });
-      playTone(440, 0.08);
-    }
-
-    function renderSections() {
-      const counts = {};
-      questions.forEach(item => { counts[item.section] = (counts[item.section] || 0) + 1; });
-      const grid = document.getElementById("sectionsGrid");
-      grid.innerHTML = Object.entries(counts).map(([sec, count]) => `
-        <button class="option-btn" onclick="startSectionQuiz('${sec.replace(/'/g, "\\'")}')">
-          <strong>${sec}</strong><br><span class="muted">${count} سؤال</span>
-        </button>
-      `).join("");
-    }
-
-    function startSectionQuiz(section) {
-      activeQuiz = questions.filter(q => q.section === section);
-      currentIdx = 0;
-      const targetBtn = document.querySelector('.nav-btn[data-tab="tab-quiz"]');
-      switchTab(targetBtn);
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      if (!activeQuiz.length) activeQuiz = [...questions];
-      const item = activeQuiz[currentIdx % activeQuiz.length];
-      document.getElementById("quizSectionLabel").textContent = item.section;
-      document.getElementById("quizProgress").textContent = `سؤال ${(currentIdx % activeQuiz.length) + 1} من ${activeQuiz.length}`;
-      document.getElementById("quizQuestion").textContent = item.q;
-      const optsEl = document.getElementById("quizOptions");
-      optsEl.innerHTML = "";
-      item.opts.forEach((opt, idx) => {
-        const b = document.createElement("button");
-        b.className = "option-btn";
-        b.textContent = opt;
-        b.onclick = () => {
-          optsEl.querySelectorAll("button").forEach(x => x.disabled = true);
-          if (idx === item.answer) {
-            b.classList.add("correct");
-            score += 10;
-            updateScore();
-            playTone(784, 0.18);
-          } else {
-            b.classList.add("wrong");
-            if (optsEl.children[item.answer]) optsEl.children[item.answer].classList.add("correct");
-            playTone(220, 0.22);
-          }
-        };
-        optsEl.appendChild(b);
-      });
-    }
-
-    function nextQuestion() {
-      currentIdx = (currentIdx + 1) % Math.max(activeQuiz.length, 1);
-      renderQuestion();
-    }
-
-    function restartQuiz() {
-      activeQuiz = [...questions];
-      currentIdx = 0;
-      renderQuestion();
-    }
-
-    function addCustomQuestion() {
-      const section = document.getElementById("newSection").value;
-      const q = document.getElementById("newQ").value.trim();
-      const opts = document.getElementById("newOpts").value.split(",").map(s => s.trim()).filter(Boolean);
-      const answer = Math.max(0, Math.min(opts.length - 1, Number(document.getElementById("newCorrect").value || 1) - 1));
-      if (!q || opts.length < 2) return alert("اكتبي السؤال واثنين على الأقل من الاختيارات.");
-      questions.push({ section, q, opts, answer });
-      localStorage.setItem("fk_questions", JSON.stringify(questions));
-      document.getElementById("newQ").value = "";
-      document.getElementById("newOpts").value = "";
-      playTone(660, 0.15);
-      renderSections();
-      renderSaved();
-      alert("تمت إضافة السؤال بنجاح.");
-    }
-
-    function renderSaved() {
-      const custom = questions.slice(DEFAULT_QUESTIONS.length);
-      const el = document.getElementById("savedList");
-      if (!custom.length) { el.textContent = "لا توجد أسئلة مضافة بعد."; return; }
-      el.innerHTML = custom.map((c, i) => `<div>${i + 1}. [${c.section}] ${c.q}</div>`).join("");
-    }
-
-    async function loadRepoJsonFiles() {
-      const candidates = ["bible.json", "bible_questions_31.json", "bible_questions_part1.json"];
-      let added = 0;
-      for (const file of candidates) {
-        try {
-          const res = await fetch(`./${file}`);
-          if (!res.ok) continue;
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (data.questions || []);
-          for (const row of list) {
-            if (row && row.question && Array.isArray(row.options)) {
-              questions.push({
-                section: row.category || "الكتاب المقدس",
-                q: row.question,
-                opts: row.options,
-                answer: Number(row.answerIndex || 0)
-              });
-              added++;
-            }
-          }
-        } catch (_) {}
-      }
-      if (added > 0) {
-        localStorage.setItem("fk_questions", JSON.stringify(questions));
-        renderSections();
-        renderSaved();
-      }
-      document.getElementById("jsonStatus").textContent = added > 0
-        ? `تم دمج ${added} سؤالًا من ملفات JSON.`
-        : "لم يتم العثور على ملفات JSON متوافقة في الجذر، والأسئلة الأساسية تعمل.";
-    }
-
-    function renderQR() {
-      const val = (document.getElementById("qrInput").value || window.location.href).trim();
-      const box = document.getElementById("qrBox");
-      const img = document.createElement("img");
-      img.alt = "QR Code";
-      img.width = 200;
-      img.height = 200;
-      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(val)}`;
-      box.innerHTML = "";
-      box.appendChild(img);
-    }
-
-    function resetAllData() {
-      localStorage.removeItem("fk_score");
-      localStorage.removeItem("fk_questions");
-      score = 0;
-      questions = [...DEFAULT_QUESTIONS];
-      activeQuiz = [...questions];
-      currentIdx = 0;
-      updateScore();
-      renderSections();
-      renderSaved();
-      renderQuestion();
-      alert("تمت إعادة الضبط.");
-    }
-
-    document.getElementById("playerName").value = localStorage.getItem("fk_player") || "";
-  </script>
-</body>
-</html>
+        <label class="field-label" 

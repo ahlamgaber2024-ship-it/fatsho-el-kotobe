@@ -132,7 +132,7 @@
       margin-bottom: 14px;
     }
 
-    .top-left { display: flex; align-items: center; gap: 8px; }
+    .top-left { display: flex; align-items: center; gap: 6px; }
 
     .coin-pill {
       display: inline-flex;
@@ -145,19 +145,22 @@
       font-size: 1.05rem;
       padding: 6px 12px;
       border-radius: 999px;
+      cursor: pointer;
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 1px solid var(--line);
       background: #f7f6fc;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       cursor: pointer;
       display: grid;
       place-items: center;
     }
+
+    .icon-btn.active { background: var(--surface-soft); border-color: var(--accent); }
 
     .user-box { display: flex; align-items: center; gap: 10px; text-align: left; }
     .user-meta { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
@@ -172,6 +175,8 @@
       display: grid;
       place-items: center;
       font-size: 1.35rem;
+      cursor: pointer;
+      border: 0;
     }
 
     .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 4px 2px; }
@@ -274,7 +279,6 @@
     .panel.active { display: block; }
     .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .quiz-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    #viewQuiz.developer-quiz .quiz-controls { display: none; }
 
     .btn {
       font-family: inherit;
@@ -285,15 +289,18 @@
       cursor: pointer;
       background: var(--surface-soft);
       color: var(--ink);
+      font-size: 0.88rem;
     }
 
     .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     .btn.danger { background: #fdecee; color: #9c1f29; border-color: #f3c2c7; }
 
-    .timer-badge { font-weight: 900; padding: 6px 12px; border-radius: 999px; background: #eef0ff; color: var(--accent); }
-    .q-text { font-size: 1.25rem; font-weight: 800; line-height: 1.55; margin-bottom: 14px; }
+    .timer-badge { font-weight: 900; padding: 6px 12px; border-radius: 999px; background: #eef0ff; color: var(--accent); font-size: 0.88rem; }
+    .code-badge { font-family: monospace; font-weight: 900; letter-spacing: 1px; background: var(--gold-bg); border: 1.5px solid var(--gold-line); color: var(--gold-ink); padding: 4px 10px; border-radius: 10px; direction: ltr; display: inline-block; }
+    .q-text { font-size: 1.2rem; font-weight: 800; line-height: 1.55; margin-bottom: 14px; }
     .opts { display: grid; gap: 10px; margin-bottom: 14px; }
-    .opt { font-family: inherit; text-align: right; font-size: 1.05rem; font-weight: 700; padding: 13px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+    .opt { font-family: inherit; text-align: right; font-size: 1.02rem; font-weight: 700; padding: 13px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
     .opt.ok { background: #e6f7ef; border-color: var(--ok); color: #126940; }
     .opt.bad { background: #fdecee; border-color: var(--bad); color: #9c1f29; }
     .exp-box { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: #faf9fe; color: var(--muted); font-size: 0.92rem; font-weight: 700; margin-bottom: 14px; }
@@ -302,7 +309,7 @@
     .builder-card { border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: #faf9fe; margin-bottom: 14px; }
     .field-label { display: block; font-size: 0.88rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
     .text-input { font-family: inherit; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 0.96rem; font-weight: 700; margin-bottom: 10px; }
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
 
     .picker-item {
       display: flex;
@@ -321,16 +328,27 @@
 
     .saved-quiz-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 8px;
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 12px;
       background: #fff;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
+
+    .saved-quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .saved-quiz-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .wallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .wallet-stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 8px; text-align: center; }
+    .wallet-stat.gold { background: var(--gold-bg); border-color: var(--gold-line); color: var(--gold-ink); }
+    .wallet-stat-val { font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
+    .wallet-stat-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+    .wallet-stat.gold .wallet-stat-label { color: var(--gold-ink); }
+
+    .qr-preview { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    .qr-preview img { border-radius: 12px; border: 1px solid var(--line); }
 
     .bottom-nav {
       position: fixed;
@@ -364,10 +382,10 @@
     .nav-btn.active { background: var(--surface-soft); color: var(--accent); }
     .nav-btn span:first-child { font-size: 1.28rem; }
 
-    #devQrBox { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    #devQrBox img { border-radius: 14px; border: 1px solid var(--line); }
-
-    @media (max-width: 460px) { .timer-settings { grid-template-columns: 1fr; } }
+    @media (max-width: 460px) {
+      .timer-settings { grid-template-columns: 1fr; }
+      .wallet-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="login-required">
@@ -397,18 +415,20 @@
   <div id="appShell" class="app">
     <header class="topbar">
       <div class="top-left">
-        <div class="coin-pill">🪙 <span id="coinsCount">0</span></div>
-        <button id="soundBtn" class="icon-btn" type="button" title="الصوت">🔊</button>
+        <div id="topCoinPill" class="coin-pill" title="فتح المحفظة">🪙 <span id="coinsCount">0</span></div>
+        <button id="soundBtn" class="icon-btn" type="button" title="المؤثرات الصوتية">🔊</button>
+        <button id="musicBtn" class="icon-btn" type="button" title="موسيقى الخلفية">🎵</button>
       </div>
       <div class="user-box">
         <div class="user-meta">
           <span class="user-phone" id="userLabel">011****188</span>
           <span class="user-answered"><span id="answeredTotal">0</span> سؤال مجاب</span>
         </div>
-        <div class="purse-badge">👛</div>
+        <button id="topPurseBtn" class="purse-badge" type="button" title="المحفظة">👛</button>
       </div>
     </header>
 
+    <!-- الأقسام -->
     <section id="viewSections">
       <div class="hero">
         <div class="bank-pill">
@@ -445,14 +465,20 @@
       <div class="builder-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <div>
           <div style="font-weight:900;font-size:1.05rem;">🎯 عمل مسابقة</div>
-          <div style="font-size:0.84rem;color:var(--muted);font-weight:700;">اختاري أي سؤال من أي قسم وابدئي مسابقتك</div>
+          <div style="font-size:0.84rem;color:var(--muted);font-weight:700;">اختاري الأسئلة وولّدي كود وQR code واطبعيها PDF</div>
         </div>
         <button id="openBuilderFromSections" class="btn primary" type="button">عمل مسابقة</button>
+      </div>
+
+      <div class="builder-card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="joinCodeInput" class="text-input" style="flex:1;min-width:140px;margin-bottom:0;text-transform:uppercase;" type="text" placeholder="أدخلي كود المسابقة (مثال: FK-1234)" />
+        <button id="joinCodeBtn" class="btn ok" type="button">دخول بالكود</button>
       </div>
 
       <main id="sectionsGrid" class="grid"></main>
     </section>
 
+    <!-- شاشة المسابقة -->
     <section id="viewQuiz" class="panel">
       <div class="panel-top">
         <button id="backToSections" class="btn" type="button">← الأقسام</button>
@@ -469,18 +495,27 @@
           <option value="45">45 ثانية</option>
           <option value="60">60 ثانية</option>
         </select>
+        <button id="printActiveQuizBtn" class="btn" type="button">🖨️ طباعة PDF</button>
       </div>
       <div id="quizBody"></div>
     </section>
 
+    <!-- بنك الأسئلة -->
     <section id="viewBank" class="panel">
       <div class="panel-top">
         <h3>بنك الأسئلة</h3>
         <span id="bankSummaryBadge" class="timer-badge">0 سؤال</span>
       </div>
+      <div class="filter-row">
+        <select id="bankSectionFilter" class="time-select" style="flex:1;min-width:150px;">
+          <option value="all">كل الأقسام</option>
+        </select>
+        <button id="printBankBtn" class="btn" type="button">🖨️ طباعة PDF</button>
+      </div>
       <div id="bankList"></div>
     </section>
 
+    <!-- عمل مسابقة -->
     <section id="viewBuilder" class="panel">
       <div class="panel-top">
         <h3>🎯 عمل مسابقة</h3>
@@ -503,9 +538,10 @@
 
         <div class="filter-row" style="margin-top:10px;margin-bottom:0;">
           <button id="startCustomQuizBtn" class="btn primary" type="button">ابدئي المسابقة الآن</button>
-          <button id="saveCustomQuizBtn" class="btn" type="button">حفظ المسابقة</button>
+          <button id="saveCustomQuizBtn" class="btn ok" type="button">حفظ + كود وQR</button>
           <button id="clearSelectionBtn" class="btn" type="button">إلغاء التحديد</button>
         </div>
+        <div id="builderQrBox"></div>
       </div>
 
       <div id="pickerList"></div>
@@ -516,38 +552,110 @@
       </div>
     </section>
 
+    <!-- المحفظة -->
+    <section id="viewWallet" class="panel">
+      <div class="panel-top">
+        <h3>👛 محفظتي</h3>
+        <span id="walletUserBadge" class="timer-badge"></span>
+      </div>
+
+      <div class="wallet-grid">
+        <div class="wallet-stat gold">
+          <div class="wallet-stat-val" id="walletTotalCoins">0</div>
+          <div class="wallet-stat-label">🪙 إجمالي الرصيد</div>
+        </div>
+        <div class="wallet-stat">
+          <div class="wallet-stat-val" id="walletQuizCoins">0</div>
+          <div class="wallet-stat-label">🎯 رصيد المسابقات</div>
+        </div>
+        <div class="wallet-stat">
+          <div class="wallet-stat-val" id="walletBankCoins">0</div>
+          <div class="wallet-stat-label">📚 رصيد بنك الأسئلة</div>
+        </div>
+      </div>
+
+      <div class="builder-card">
+        <div class="field-label">🔄 تحويل رصيد لرقم آخر</div>
+        <input id="transferTarget" class="text-input" type="text" placeholder="أدخلي رقم الموبايل أو اسم الحساب المستلم" />
+        <input id="transferAmount" class="text-input" type="number" min="1" placeholder="عدد الـ Coins المراد تحويلها" />
+        <select id="transferSource" class="time-select" style="margin-bottom:10px;">
+          <option value="total">من إجمالي الرصيد (يُخصم بالتساوي/تلقائيًا)</option>
+          <option value="quiz">من رصيد المسابقات فقط</option>
+          <option value="bank">من رصيد بنك الأسئلة فقط</option>
+        </select>
+        <button id="transferBtn" class="btn primary" type="button" style="width:100%;">تنفيذ التحويل</button>
+      </div>
+
+      <div class="builder-card">
+        <div class="field-label">سجل التحويلات والحركات</div>
+        <div id="walletHistory"></div>
+      </div>
+
+      <div class="builder-card" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="resetWalletBtn" class="btn danger" type="button" style="flex:1;">🗑️ تصفير المحفظة بالكامل</button>
+      </div>
+    </section>
+
+    <!-- أدوات المطور -->
     <section id="viewDeveloper" class="panel">
       <div class="panel-top">
         <h3>🛠️ أدوات المطور</h3>
       </div>
+
       <div class="builder-card" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>الأسئلة المجابة: <strong id="developerAnswered">0</strong></div>
-        <div>الرصيد: <strong id="developerCoins">0</strong> Coin</div>
+        <div>إجمالي الرصيد: <strong id="developerCoins">0</strong> Coin</div>
+        <div>المسابقة: <strong id="developerQuizCoins">0</strong> | البنك: <strong id="developerBankCoins">0</strong></div>
       </div>
+
+      <!-- إنشاء مسابقة عشوائية من التطبيق -->
+      <div class="builder-card">
+        <div class="field-label">🎲 عمل مسابقة بأسئلة عشوائية من التطبيق</div>
+        <input id="devRandomTitle" class="text-input" type="text" placeholder="اسم المسابقة العشوائية (مثال: مسابقة الجمعة)" />
+        <div class="filter-row">
+          <select id="devRandomSection" class="time-select" style="flex:1;min-width:140px;">
+            <option value="all">من كل الأقسام</option>
+          </select>
+          <input id="devRandomCount" class="text-input" style="width:110px;margin-bottom:0;" type="number" min="1" max="200" value="10" placeholder="العدد" />
+          <input id="devRandomTimer" class="text-input" style="width:110px;margin-bottom:0;" type="number" min="0" max="3600" value="20" placeholder="الثواني" />
+        </div>
+        <div class="filter-row" style="margin-bottom:0;">
+          <button id="devGenerateRandomBtn" class="btn primary" type="button">🎲 إنشاء مسابقة عشوائية + كود وQR</button>
+          <button id="devOpenBuilderBtn" class="btn" type="button">اختيار يدوي من القائمة</button>
+        </div>
+        <div id="devQrBox"></div>
+      </div>
+
+      <!-- إضافة سؤال يدوي لبنك الأسئلة -->
       <form id="developerQuizForm" class="builder-card">
-        <label class="field-label" for="developerQuizTitle">اسم المسابقة أو القسم</label>
-        <input id="developerQuizTitle" class="text-input" type="text" maxlength="80" placeholder="مثال: مسابقة الآباء والطقس" />
+        <div class="field-label">➕ إضافة سؤال جديد إلى بنك الأسئلة</div>
+        <select id="developerSectionSelect" class="time-select" style="margin-bottom:10px;"></select>
 
         <label class="field-label" for="developerQuestionText">نص السؤال</label>
         <input id="developerQuestionText" class="text-input" type="text" placeholder="اكتبي نص السؤال" required />
 
         <label class="field-label" for="developerOptionsText">الاختيارات (مفصولة بفاصلة)</label>
-        <input id="developerOptionsText" class="text-input" type="text" placeholder="اختيار 1, اختيار 2, اختيار 3" required />
+        <input id="developerOptionsText" class="text-input" type="text" placeholder="اختيار 1, اختيار 2, اختيار 3, اختيار 4" required />
 
         <label class="field-label" for="developerCorrectIndex">رقم الإجابة الصحيحة (يبدأ من 1)</label>
         <input id="developerCorrectIndex" class="text-input" type="number" min="1" value="1" required />
 
+        <label class="field-label" for="developerExpText">المرجع / الشرح (اختياري)</label>
+        <input id="developerExpText" class="text-input" type="text" placeholder="مثال: إنجيل متى 5: 3" />
+
         <div class="filter-row" style="margin-bottom:0;">
           <button class="btn primary" type="submit">إضافة سؤال للبنك</button>
           <button id="reloadJsonBtn" class="btn" type="button">إعادة مزامنة JSON</button>
-          <button id="devQrBtn" class="btn" type="button">توليد QR للمسابقة</button>
-          <button id="copyShareLinkBtn" class="btn" type="button">نسخ رابط المسابقة</button>
           <button id="logoutBtn" class="btn danger" type="button">تسجيل الخروج</button>
         </div>
-        <div id="devQrBox"></div>
       </form>
     </section>
   </div>
+
+  <!-- مشغل موسيقى الخلفية -->
+  <audio id="bgMusic" loop preload="none">
+    <source src="./audio/bg_music.mp3" type="audio/mpeg" />
+  </audio>
 
   <nav class="bottom-nav" aria-label="التنقل السفلي">
     <div class="nav-inner">
@@ -555,7 +663,7 @@
       <button class="nav-btn" data-view="viewBank" type="button"><span>📥</span><span>الأسئلة</span></button>
       <button class="nav-btn" data-view="viewBuilder" type="button"><span>🎯</span><span>عمل مسابقة</span></button>
       <button class="nav-btn active" data-view="viewSections" type="button"><span>🏠</span><span>الأقسام</span></button>
-      <button class="nav-btn" data-view="viewSections" type="button"><span>👛</span><span>محفظتي</span></button>
+      <button class="nav-btn" data-view="viewWallet" type="button"><span>👛</span><span>محفظتي</span></button>
     </div>
   </nav>
 
@@ -582,6 +690,10 @@
       { file: "./bible_quiz_part_2.json", section: "أسئلة في الكتاب المقدس" },
       { file: "./bible_quiz_part_2 (1).json", section: "أسئلة في الكتاب المقدس" },
       { file: "./fathers_quotes_40.json", section: "أقوال الآباء" },
+      { file: "./fathers_quotes_200.json", section: "أقوال الآباء" },
+      { file: "./fathers_part_1.json", section: "أقوال الآباء" },
+      { file: "./fathers_part_2.json", section: "أقوال الآباء" },
+      { file: "./fathers.json", section: "أقوال الآباء" },
       { file: "./history_part_1_download.json", section: "تاريخ الكنيسة" },
       { file: "./history_part_2_download.json", section: "تاريخ الكنيسة" },
       { file: "./saints_part_1.json", section: "سير القديسين" },
@@ -597,13 +709,16 @@
 
     const KEYS = {
       user: "fk_user_v20",
-      coins: "fk_coins_v20",
+      coinsQuiz: "fk_coins_quiz_v22",
+      coinsBank: "fk_coins_bank_v22",
       answered: "fk_ans_v20",
       sound: "fk_sound_v20",
+      music: "fk_music_v22",
       timed: "fk_timed_v20",
       sec: "fk_sec_v20",
-      bank: "fk_bank_v21",
-      quizzes: "fk_quizzes_v20"
+      bank: "fk_bank_v22",
+      quizzes: "fk_quizzes_v22",
+      walletLog: "fk_wallet_log_v22"
     };
 
     function safeGet(key, fallback = "") {
@@ -626,32 +741,72 @@
 
     const state = {
       user: safeGet(KEYS.user, ""),
-      coins: Number(safeGet(KEYS.coins, "0")) || 0,
+      coinsQuiz: Number(safeGet(KEYS.coinsQuiz, "0")) || 0,
+      coinsBank: Number(safeGet(KEYS.coinsBank, "0")) || 0,
       answered: Number(safeGet(KEYS.answered, "0")) || 0,
       sound: safeGet(KEYS.sound, "1") !== "0",
+      music: safeGet(KEYS.music, "0") === "1",
       timed: safeGet(KEYS.timed, "1") !== "0",
       sec: Number(safeGet(KEYS.sec, "10")) || 10,
       bank: safeParse(KEYS.bank, []),
       quizzes: safeParse(KEYS.quizzes, []),
+      walletLog: safeParse(KEYS.walletLog, []),
       selected: new Set(),
       activeList: [],
       activeTitle: "",
+      activeMode: "bank", // "bank" | "quiz"
       activeTimer: null,
       idx: 0,
       left: 10,
       timer: null
     };
 
+    function getTotalCoins() {
+      return state.coinsQuiz + state.coinsBank;
+    }
+
     function persist() {
       try {
-        localStorage.setItem(KEYS.coins, String(state.coins));
+        localStorage.setItem(KEYS.coinsQuiz, String(state.coinsQuiz));
+        localStorage.setItem(KEYS.coinsBank, String(state.coinsBank));
         localStorage.setItem(KEYS.answered, String(state.answered));
         localStorage.setItem(KEYS.sound, state.sound ? "1" : "0");
+        localStorage.setItem(KEYS.music, state.music ? "1" : "0");
         localStorage.setItem(KEYS.timed, state.timed ? "1" : "0");
         localStorage.setItem(KEYS.sec, String(state.sec));
         localStorage.setItem(KEYS.bank, JSON.stringify(state.bank));
         localStorage.setItem(KEYS.quizzes, JSON.stringify(state.quizzes));
+        localStorage.setItem(KEYS.walletLog, JSON.stringify(state.walletLog.slice(0, 50)));
       } catch (_) {}
+    }
+
+    // خلط عشوائي (Fisher-Yates)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // خلط ترتيب الاختيارات مع الحفاظ على مكان الإجابة الصحيحة
+    function shuffleQuestionOptions(q) {
+      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+      const shuffled = shuffleArray(indexed);
+      return {
+        ...q,
+        options: shuffled.map(x => x.text),
+        answer: shuffled.findIndex(x => x.isCorrect)
+      };
+    }
+
+    // توليد كود مسابقة مكون من حروف وأرقام
+    function generateQuizCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "FK-";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
     }
 
     function resolveSectionName(rawName = "", fallbackSection = "") {
@@ -720,14 +875,64 @@
       }
       if (collected.length > 0) {
         const seen = new Set();
-        state.bank = collected.filter(q => {
+        const customQuestions = state.bank.filter(q => String(q.id).startsWith("custom-"));
+        const fresh = collected.filter(q => {
           const key = `${q.section}::${q.question.trim()}`;
           if (seen.has(key)) return false;
           seen.add(key);
           return true;
         });
+        state.bank = [...fresh, ...customQuestions];
         persist();
       }
+    }
+
+    // موسيقى هادئة ومؤثرات صوتية
+    let musicCtx = null;
+    let musicInterval = null;
+    function startSynthMusic() {
+      stopSynthMusic();
+      const audioEl = document.getElementById("bgMusic");
+      if (audioEl) {
+        audioEl.volume = 0.25;
+        audioEl.play().catch(() => {
+          // تشغيل لحن هادئ احتياطي عبر Web Audio API إذا لم يتوفر ملف mp3
+          try {
+            musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+            let step = 0;
+            musicInterval = setInterval(() => {
+              if (!state.music) return;
+              const osc = musicCtx.createOscillator();
+              const gain = musicCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.value = notes[step % notes.length];
+              gain.gain.setValueAtTime(0.03, musicCtx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.001, musicCtx.currentTime + 0.9);
+              osc.connect(gain);
+              gain.connect(musicCtx.destination);
+              osc.start();
+              osc.stop(musicCtx.currentTime + 0.95);
+              step++;
+            }, 950);
+          } catch (_) {}
+        });
+      }
+    }
+
+    function stopSynthMusic() {
+      const audioEl = document.getElementById("bgMusic");
+      if (audioEl) audioEl.pause();
+      if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+      if (musicCtx) { try { musicCtx.close(); } catch (_) {} musicCtx = null; }
+    }
+
+    function toggleMusic() {
+      state.music = !state.music;
+      if (state.music) startSynthMusic();
+      else stopSynthMusic();
+      persist();
+      renderTop();
     }
 
     function beep(freq) {
@@ -747,7 +952,10 @@
 
     function syncLogin() {
       document.body.classList.toggle("login-required", !state.user);
-      if (state.user) renderAll();
+      if (state.user) {
+        renderAll();
+        if (state.music) startSynthMusic();
+      }
     }
 
     function showView(id) {
@@ -758,17 +966,17 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
       if (id === "viewBank") renderBank();
       if (id === "viewBuilder") renderBuilder();
-      if (id === "viewDeveloper") {
-        document.getElementById("developerAnswered").textContent = state.answered;
-        document.getElementById("developerCoins").textContent = state.coins;
-      }
+      if (id === "viewWallet") renderWallet();
+      if (id === "viewDeveloper") renderDeveloper();
     }
 
     function renderTop() {
-      document.getElementById("coinsCount").textContent = state.coins;
+      document.getElementById("coinsCount").textContent = getTotalCoins();
       document.getElementById("answeredTotal").textContent = state.answered;
       document.getElementById("userLabel").textContent = state.user || "011****188";
       document.getElementById("soundBtn").textContent = state.sound ? "🔊" : "🔇";
+      document.getElementById("musicBtn").classList.toggle("active", state.music);
+      document.getElementById("musicBtn").textContent = state.music ? "🎵" : "🔕";
       document.getElementById("bankTotal").textContent = state.bank.length;
       document.getElementById("ruleHint").textContent = state.timed
         ? `كل إجابة صحيحة خلال ${state.sec} ثوانٍ = 1 Coin`
@@ -806,14 +1014,16 @@
             alert("لا توجد أسئلة محفوظة في هذا القسم بعد.");
             return;
           }
-          startQuiz(qs, sec, state.timed ? state.sec : 0);
+          startQuiz(qs, sec, state.timed ? state.sec : 0, "bank");
         });
       });
     }
 
-    function startQuiz(list, title, sec) {
-      state.activeList = list;
+    function startQuiz(list, title, sec, mode = "quiz") {
+      // ترتيب عشوائي للأسئلة + ترتيب عشوائي للاختيارات في كل مرة
+      state.activeList = shuffleArray(list).map(shuffleQuestionOptions);
       state.activeTitle = title;
+      state.activeMode = mode;
       state.activeTimer = sec > 0 ? sec : null;
       state.idx = 0;
       document.getElementById("quizSectionName").textContent = title;
@@ -826,7 +1036,13 @@
       const q = state.activeList[state.idx];
       const body = document.getElementById("quizBody");
       if (!q) {
-        body.innerHTML = `<div class="list-item">انتهت المسابقة.</div><button class="btn primary" onclick="showView('viewSections')">العودة للأقسام</button>`;
+        body.innerHTML = `
+          <div class="list-item" style="text-align:center;">
+            <div style="font-size:1.3rem;font-weight:900;margin-bottom:6px;">🎉 انتهت المسابقة!</div>
+            <div class="user-answered">تم تحديث رصيدك في المحفظة تلقائيًا.</div>
+          </div>
+          <button class="btn primary" onclick="showView('viewSections')" style="width:100%;">العودة للأقسام</button>
+        `;
         return;
       }
 
@@ -844,10 +1060,11 @@
       }
 
       body.innerHTML = `
+        <div class="picker-meta" style="margin-bottom:6px;">${q.section} (${state.idx + 1} / ${state.activeList.length})</div>
         <div class="q-text">${state.idx + 1}. ${q.question}</div>
         <div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}" type="button">${o}</button>`).join("")}</div>
         <div id="quizExp" class="exp-box" style="display:none;"></div>
-        <button id="nextBtn" class="btn primary" type="button">السؤال التالي</button>
+        <button id="nextBtn" class="btn primary" type="button" style="width:100%;">السؤال التالي ←</button>
       `;
 
       body.querySelectorAll(".opt").forEach(btn => {
@@ -858,7 +1075,10 @@
           state.answered++;
           if (chosen === q.answer) {
             btn.classList.add("ok");
-            if (!state.activeTimer || state.left > 0) state.coins++;
+            if (!state.activeTimer || state.left > 0) {
+              if (state.activeMode === "bank") state.coinsBank++;
+              else state.coinsQuiz++;
+            }
             beep(784);
           } else {
             btn.classList.add("bad");
@@ -878,17 +1098,90 @@
       document.getElementById("nextBtn").addEventListener("click", () => { state.idx++; renderQuestion(); });
     }
 
+    // طباعة أي مسابقة أو قائمة أسئلة PDF
+    function printQuizToPdf(title, questions, code = "") {
+      const win = window.open("", "_blank");
+      if (!win) return alert("يرجى السماح بفتح النوافذ المنبثقة للطباعة.");
+      const rows = questions.map((q, i) => `
+        <div style="border:1px solid #ddd;border-radius:10px;padding:10px 14px;margin-bottom:10px;page-break-inside:avoid;">
+          <div style="font-weight:800;font-size:15px;margin-bottom:6px;">${i + 1}. ${q.question}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;">
+            ${q.options.map((o, idx) => `<div>${idx + 1}) ${o}</div>`).join("")}
+          </div>
+          ${q.explanation ? `<div style="margin-top:6px;font-size:12px;color:#555;">المرجع: ${q.explanation}</div>` : ""}
+        </div>
+      `).join("");
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${title}</title>
+          <style>
+            body { font-family: 'Cairo', Tahoma, Arial, sans-serif; padding: 20px; color: #111; }
+            h1 { text-align: center; margin-bottom: 4px; }
+            .meta { text-align: center; color: #555; margin-bottom: 18px; font-size: 14px; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="text-align:center;margin-bottom:14px;">
+            <button onclick="window.print()" style="padding:10px 24px;font-size:16px;font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ كـ PDF</button>
+          </div>
+          <h1>فتشوا الكتب — ${title}</h1>
+          <div class="meta">عدد الأسئلة: ${questions.length} ${code ? `| كود المسابقة: ${code}` : ""}</div>
+          ${rows}
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function buildShareUrl(code) {
+      return `${location.origin}${location.pathname}?code=${encodeURIComponent(code)}`;
+    }
+
+    function renderShareBox(containerId, quizObj) {
+      const box = document.getElementById(containerId);
+      if (!box || !quizObj) return;
+      const url = buildShareUrl(quizObj.code);
+      box.innerHTML = `
+        <div class="qr-preview">
+          <div style="font-weight:900;">${quizObj.title}</div>
+          <div>كود المسابقة: <span class="code-badge">${quizObj.code}</span></div>
+          <img alt="QR Code" width="160" height="160" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}" />
+          <div class="filter-row" style="margin-bottom:0;justify-content:center;">
+            <button class="btn" type="button" onclick="navigator.clipboard.writeText('${quizObj.code}').then(()=>alert('تم نسخ الكود: ${quizObj.code}'))">نسخ الكود</button>
+            <button class="btn" type="button" onclick="navigator.clipboard.writeText('${url}').then(()=>alert('تم نسخ الرابط'))">نسخ الرابط</button>
+            <button class="btn primary" type="button" id="printLatestBtn_${containerId}">🖨️ طباعة PDF</button>
+          </div>
+        </div>
+      `;
+      document.getElementById(`printLatestBtn_${containerId}`)?.addEventListener("click", () => {
+        printQuizToPdf(quizObj.title, quizObj.questions, quizObj.code);
+      });
+    }
+
     function renderBank() {
-      document.getElementById("bankSummaryBadge").textContent = `${state.bank.length} سؤال`;
-      document.getElementById("bankList").innerHTML = state.bank.map(q => `
-        <div class="list-item"><div class="picker-meta">${q.section}</div><div>${q.question}</div></div>
-      `).join("") || `<div class="list-item">البنك فارغ حاليًا.</div>`;
+      const sel = document.getElementById("bankSectionFilter");
+      const prev = sel.value || "all";
+      sel.innerHTML = `<option value="all">كل الأقسام</option>` + SECTIONS.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+      sel.value = prev;
+      const list = prev === "all" ? state.bank : state.bank.filter(q => q.section === prev);
+      document.getElementById("bankSummaryBadge").textContent = `${list.length} سؤال`;
+      document.getElementById("bankList").innerHTML = list.map(q => `
+        <div class="list-item">
+          <div class="picker-meta">${q.section}</div>
+          <div style="font-weight:700;">${q.question}</div>
+        </div>
+      `).join("") || `<div class="list-item">لا توجد أسئلة في هذا القسم حاليًا.</div>`;
     }
 
     function renderBuilder() {
       document.getElementById("selectedCountBadge").textContent = `${state.selected.size} سؤال مختار`;
       const sel = document.getElementById("pickerSectionFilter");
-      const prev = sel.value;
+      const prev = sel.value || "all";
       sel.innerHTML = `<option value="all">كل الأقسام</option>` + SECTIONS.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
       sel.value = prev;
 
@@ -912,9 +1205,14 @@
 
       document.getElementById("savedQuizzesList").innerHTML = state.quizzes.map((qz, i) => `
         <div class="saved-quiz-row">
-          <div><strong>${qz.title}</strong> (${qz.questions.length})</div>
-          <div style="display:flex;gap:6px;">
+          <div class="saved-quiz-head">
+            <div><strong>${qz.title}</strong> (${qz.questions.length} سؤال)</div>
+            <span class="code-badge">${qz.code || "بدون كود"}</span>
+          </div>
+          <div class="saved-quiz-actions">
             <button class="btn primary" data-run="${i}" type="button">تشغيل</button>
+            <button class="btn" data-qr="${i}" type="button">QR وكود</button>
+            <button class="btn" data-print="${i}" type="button">🖨️ PDF</button>
             <button class="btn danger" data-del="${i}" type="button">حذف</button>
           </div>
         </div>
@@ -922,7 +1220,18 @@
 
       document.querySelectorAll("[data-run]").forEach(b => b.addEventListener("click", () => {
         const qz = state.quizzes[Number(b.dataset.run)];
-        if (qz) startQuiz(qz.questions, qz.title, qz.timer);
+        if (qz) startQuiz(qz.questions, qz.title, qz.timer, "quiz");
+      }));
+      document.querySelectorAll("[data-qr]").forEach(b => b.addEventListener("click", () => {
+        const qz = state.quizzes[Number(b.dataset.qr)];
+        if (qz) {
+          if (!qz.code) { qz.code = generateQuizCode(); persist(); }
+          renderShareBox("builderQrBox", qz);
+        }
+      }));
+      document.querySelectorAll("[data-print]").forEach(b => b.addEventListener("click", () => {
+        const qz = state.quizzes[Number(b.dataset.print)];
+        if (qz) printQuizToPdf(qz.title, qz.questions, qz.code);
       }));
       document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
         state.quizzes.splice(Number(b.dataset.del), 1);
@@ -931,28 +1240,46 @@
       }));
     }
 
-    function buildShareUrl() {
-      const title = encodeURIComponent(document.getElementById("developerQuizTitle").value.trim() || "فتشوا الكتب");
-      return `${location.origin}${location.pathname}?quiz=${title}`;
+    function renderWallet() {
+      document.getElementById("walletUserBadge").textContent = state.user || "مستخدم";
+      document.getElementById("walletTotalCoins").textContent = getTotalCoins();
+      document.getElementById("walletQuizCoins").textContent = state.coinsQuiz;
+      document.getElementById("walletBankCoins").textContent = state.coinsBank;
+      document.getElementById("walletHistory").innerHTML = state.walletLog.map(item => `
+        <div class="list-item" style="margin-bottom:6px;padding:8px 12px;font-size:0.86rem;">
+          <strong>${item.text}</strong>
+          <div class="user-answered">${item.date}</div>
+        </div>
+      `).join("") || `<div class="user-answered">لا توجد حركات مسجلة بعد.</div>`;
+    }
+
+    function renderDeveloper() {
+      document.getElementById("developerAnswered").textContent = state.answered;
+      document.getElementById("developerCoins").textContent = getTotalCoins();
+      document.getElementById("developerQuizCoins").textContent = state.coinsQuiz;
+      document.getElementById("developerBankCoins").textContent = state.coinsBank;
+
+      const secOptions = SECTIONS.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+      document.getElementById("devRandomSection").innerHTML = `<option value="all">من كل الأقسام</option>` + secOptions;
+      document.getElementById("developerSectionSelect").innerHTML = secOptions;
     }
 
     function openQuizFromQuery() {
       const params = new URLSearchParams(location.search);
-      const quizParam = (params.get("quiz") || "").trim();
-      if (!quizParam || !state.user) return;
-      const saved = state.quizzes.find(qz => qz.title === quizParam);
-      if (saved && saved.questions.length) {
-        startQuiz(saved.questions, saved.title, saved.timer);
-        return;
-      }
-      const sectionMatch = state.bank.filter(q => q.section === quizParam);
-      if (sectionMatch.length) {
-        startQuiz(sectionMatch, quizParam, state.timed ? state.sec : 0);
+      const codeParam = (params.get("code") || "").trim().toUpperCase();
+      if (!codeParam || !state.user) return;
+      const found = state.quizzes.find(qz => (qz.code || "").toUpperCase() === codeParam);
+      if (found && found.questions.length) {
+        startQuiz(found.questions, found.title, found.timer, "quiz");
       }
     }
 
-    function renderAll() { renderTop(); renderSections(); }
+    function renderAll() {
+      renderTop();
+      renderSections();
+    }
 
+    // الأحداث
     document.getElementById("togglePassword")?.addEventListener("click", () => {
       const inp = document.getElementById("loginPassword");
       const next = inp.type === "password" ? "text" : "password";
@@ -970,14 +1297,15 @@
       }
       errEl.textContent = "";
       state.user = val;
-      try {
-        localStorage.setItem(KEYS.user, state.user);
-      } catch (_) {}
+      try { localStorage.setItem(KEYS.user, state.user); } catch (_) {}
       syncLogin();
       openQuizFromQuery();
     });
 
     document.getElementById("soundBtn")?.addEventListener("click", () => { state.sound = !state.sound; persist(); renderTop(); if (state.sound) beep(660); });
+    document.getElementById("musicBtn")?.addEventListener("click", toggleMusic);
+    document.getElementById("topCoinPill")?.addEventListener("click", () => showView("viewWallet"));
+    document.getElementById("topPurseBtn")?.addEventListener("click", () => showView("viewWallet"));
     document.getElementById("modeTimedBtn")?.addEventListener("click", () => { state.timed = true; persist(); renderTop(); });
     document.getElementById("modeUnlimitedBtn")?.addEventListener("click", () => { state.timed = false; persist(); renderTop(); });
     document.getElementById("timePerQuestionSelect")?.addEventListener("change", e => { state.sec = Number(e.target.value); persist(); renderTop(); });
@@ -985,16 +1313,35 @@
     document.getElementById("quizTimeSelect")?.addEventListener("change", e => { state.sec = Number(e.target.value); persist(); renderTop(); });
     document.getElementById("backToSections")?.addEventListener("click", () => showView("viewSections"));
     document.getElementById("openBuilderFromSections")?.addEventListener("click", () => showView("viewBuilder"));
+    document.getElementById("bankSectionFilter")?.addEventListener("change", renderBank);
     document.getElementById("pickerSectionFilter")?.addEventListener("change", renderBuilder);
     document.getElementById("pickerSearchInput")?.addEventListener("input", renderBuilder);
     document.getElementById("clearSelectionBtn")?.addEventListener("click", () => { state.selected.clear(); renderBuilder(); });
+
+    document.getElementById("printActiveQuizBtn")?.addEventListener("click", () => {
+      if (state.activeList.length) printQuizToPdf(state.activeTitle, state.activeList);
+    });
+
+    document.getElementById("printBankBtn")?.addEventListener("click", () => {
+      const prev = document.getElementById("bankSectionFilter").value || "all";
+      const list = prev === "all" ? state.bank : state.bank.filter(q => q.section === prev);
+      if (list.length) printQuizToPdf(prev === "all" ? "بنك الأسئلة الكامل" : prev, list);
+    });
+
+    document.getElementById("joinCodeBtn")?.addEventListener("click", () => {
+      const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+      if (!code) return alert("اكتبي كود المسابقة أولًا.");
+      const found = state.quizzes.find(qz => (qz.code || "").toUpperCase() === code);
+      if (!found) return alert("لم يتم العثور على مسابقة بهذا الكود على هذا الجهاز.");
+      startQuiz(found.questions, found.title, found.timer, "quiz");
+    });
 
     document.getElementById("startCustomQuizBtn")?.addEventListener("click", () => {
       const qs = state.bank.filter(q => state.selected.has(q.id));
       if (!qs.length) return alert("اختاري سؤالًا واحدًا على الأقل.");
       const title = document.getElementById("customQuizTitle").value.trim() || "مسابقة مخصصة";
       const sec = Number(document.getElementById("customQuizTimer").value || 0);
-      startQuiz(qs, title, sec);
+      startQuiz(qs, title, sec, "quiz");
     });
 
     document.getElementById("saveCustomQuizBtn")?.addEventListener("click", () => {
@@ -1002,23 +1349,88 @@
       if (!qs.length) return alert("اختاري سؤالًا واحدًا على الأقل.");
       const title = document.getElementById("customQuizTitle").value.trim() || "مسابقة مخصصة";
       const sec = Number(document.getElementById("customQuizTimer").value || 0);
-      state.quizzes.unshift({ title, timer: sec, questions: qs });
+      const qz = { title, timer: sec, code: generateQuizCode(), questions: qs };
+      state.quizzes.unshift(qz);
       persist();
       renderBuilder();
+      renderShareBox("builderQrBox", qz);
     });
 
+    // أدوات المطور: مسابقة عشوائية
+    document.getElementById("devOpenBuilderBtn")?.addEventListener("click", () => showView("viewBuilder"));
+    document.getElementById("devGenerateRandomBtn")?.addEventListener("click", () => {
+      const secName = document.getElementById("devRandomSection").value;
+      const count = Math.max(1, Number(document.getElementById("devRandomCount").value || 10));
+      const timer = Math.max(0, Number(document.getElementById("devRandomTimer").value || 20));
+      const pool = secName === "all" ? state.bank : state.bank.filter(q => q.section === secName);
+      if (!pool.length) return alert("لا توجد أسئلة متاحة في هذا القسم.");
+      const chosen = shuffleArray(pool).slice(0, Math.min(count, pool.length));
+      const title = document.getElementById("devRandomTitle").value.trim() || `مسابقة عشوائية (${chosen.length} سؤال)`;
+      const qz = { title, timer, code: generateQuizCode(), questions: chosen };
+      state.quizzes.unshift(qz);
+      persist();
+      renderShareBox("devQrBox", qz);
+    });
+
+    // أدوات المطور: إضافة سؤال للبنك
     document.getElementById("developerQuizForm")?.addEventListener("submit", e => {
       e.preventDefault();
-      const section = resolveSectionName(document.getElementById("developerQuizTitle").value.trim(), SECTIONS[0].name);
+      const section = document.getElementById("developerSectionSelect").value || SECTIONS[0].name;
       const question = document.getElementById("developerQuestionText").value.trim();
       const options = document.getElementById("developerOptionsText").value.split(",").map(x => x.trim()).filter(Boolean);
       const answer = Math.max(0, Math.min(options.length - 1, Number(document.getElementById("developerCorrectIndex").value || 1) - 1));
+      const explanation = document.getElementById("developerExpText").value.trim();
       if (!question || options.length < 2) return alert("اكتبي السؤال واثنين على الأقل من الاختيارات.");
-      state.bank.push({ id: String(Date.now()), section, question, options, answer, explanation: "" });
+      state.bank.push({ id: `custom-${Date.now()}`, section, question, options, answer, explanation });
       persist();
       renderAll();
       e.target.reset();
-      alert("تمت إضافة السؤال للبنك.");
+      alert("تمت إضافة السؤال إلى بنك الأسئلة بنجاح.");
+    });
+
+    // المحفظة: تحويل وتصفير
+    document.getElementById("transferBtn")?.addEventListener("click", () => {
+      const target = document.getElementById("transferTarget").value.trim();
+      const amount = Math.floor(Number(document.getElementById("transferAmount").value || 0));
+      const src = document.getElementById("transferSource").value;
+      if (!target) return alert("أدخلي رقم الموبايل أو اسم الحساب المستلم.");
+      if (amount <= 0) return alert("أدخلي عدد Coins صحيح أكبر من 0.");
+
+      if (src === "quiz") {
+        if (amount > state.coinsQuiz) return alert("رصيد المسابقات غير كافٍ.");
+        state.coinsQuiz -= amount;
+      } else if (src === "bank") {
+        if (amount > state.coinsBank) return alert("رصيد بنك الأسئلة غير كافٍ.");
+        state.coinsBank -= amount;
+      } else {
+        if (amount > getTotalCoins()) return alert("إجمالي الرصيد غير كافٍ.");
+        const fromQuiz = Math.min(state.coinsQuiz, amount);
+        state.coinsQuiz -= fromQuiz;
+        state.coinsBank -= (amount - fromQuiz);
+      }
+
+      state.walletLog.unshift({
+        text: `تحويل ${amount} Coin إلى ${target}`,
+        date: new Date().toLocaleString("ar-EG")
+      });
+      persist();
+      renderTop();
+      renderWallet();
+      document.getElementById("transferAmount").value = "";
+      alert(`تم تحويل ${amount} Coin إلى ${target} بنجاح.`);
+    });
+
+    document.getElementById("resetWalletBtn")?.addEventListener("click", () => {
+      if (!confirm("هل أنتِ متأكدة من تصفير رصيد المحفظة بالكامل (المسابقات وبنك الأسئلة)؟")) return;
+      state.coinsQuiz = 0;
+      state.coinsBank = 0;
+      state.walletLog.unshift({
+        text: "تم تصفير المحفظة بالكامل",
+        date: new Date().toLocaleString("ar-EG")
+      });
+      persist();
+      renderTop();
+      renderWallet();
     });
 
     document.getElementById("reloadJsonBtn")?.addEventListener("click", async () => {
@@ -1027,26 +1439,10 @@
       alert(`تمت المزامنة: ${state.bank.length} سؤال.`);
     });
 
-    document.getElementById("devQrBtn")?.addEventListener("click", () => {
-      const url = buildShareUrl();
-      document.getElementById("devQrBox").innerHTML = `<img alt="QR" width="180" height="180" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}" /><div class="user-answered">${url}</div>`;
-    });
-
-    document.getElementById("copyShareLinkBtn")?.addEventListener("click", async () => {
-      const url = buildShareUrl();
-      try {
-        await navigator.clipboard.writeText(url);
-        alert("تم نسخ رابط المسابقة.");
-      } catch (_) {
-        alert(url);
-      }
-    });
-
     document.getElementById("logoutBtn")?.addEventListener("click", () => {
       state.user = "";
-      try {
-        localStorage.removeItem(KEYS.user);
-      } catch (_) {}
+      stopSynthMusic();
+      try { localStorage.removeItem(KEYS.user); } catch (_) {}
       syncLogin();
     });
 

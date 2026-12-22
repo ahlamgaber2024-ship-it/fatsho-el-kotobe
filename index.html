@@ -296,6 +296,7 @@
     .opt { font-family: inherit; text-align: right; font-size: 1.05rem; font-weight: 700; padding: 13px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
     .opt.ok { background: #e6f7ef; border-color: var(--ok); color: #126940; }
     .opt.bad { background: #fdecee; border-color: var(--bad); color: #9c1f29; }
+    .exp-box { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: #faf9fe; color: var(--muted); font-size: 0.92rem; font-weight: 700; margin-bottom: 14px; }
 
     .list-item { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; background: #faf9fe; }
     .builder-card { border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: #faf9fe; margin-bottom: 14px; }
@@ -601,7 +602,7 @@
       sound: "fk_sound_v20",
       timed: "fk_timed_v20",
       sec: "fk_sec_v20",
-      bank: "fk_bank_v20",
+      bank: "fk_bank_v21",
       quizzes: "fk_quizzes_v20"
     };
 
@@ -653,20 +654,57 @@
       } catch (_) {}
     }
 
+    function resolveSectionName(rawName = "", fallbackSection = "") {
+      const cleaned = String(rawName || fallbackSection || "").trim();
+      const map = {
+        "bible": "أسئلة في الكتاب المقدس",
+        "الكتاب المقدس": "أسئلة في الكتاب المقدس",
+        "أسئلة في الكتاب المقدس": "أسئلة في الكتاب المقدس",
+        "saints": "سير القديسين",
+        "سير القديسين": "سير القديسين",
+        "fathers": "أقوال الآباء",
+        "أقوال الآباء": "أقوال الآباء",
+        "history": "تاريخ الكنيسة",
+        "تاريخ الكنيسة": "تاريخ الكنيسة",
+        "liturgy": "الطقس الأرثوذكسي",
+        "الطقس الأرثوذكسي": "الطقس الأرثوذكسي",
+        "الطقس": "الطقس الأرثوذكسي",
+        "dogma": "العقيدة المسيحية",
+        "العقيدة المسيحية": "العقيدة المسيحية",
+        "العقيدة": "العقيدة المسيحية",
+        "riddles": "الفوازير",
+        "الفوازير": "الفوازير"
+      };
+      return map[cleaned] || map[cleaned.toLowerCase()] || fallbackSection || "أسئلة في الكتاب المقدس";
+    }
+
     function normalizeQuestions(payload, fallbackSection = "") {
       const rawList = Array.isArray(payload)
         ? payload
         : (payload?.questions || payload?.items || payload?.data || []);
 
+      const payloadSection = !Array.isArray(payload)
+        ? (payload?.section_name_ar || payload?.section || payload?.category || "")
+        : "";
+
       return rawList
-        .map((q, idx) => ({
-          id: String(q.id ?? `${fallbackSection}-${idx}`),
-          section: q.section || q.category || fallbackSection || "أسئلة في الكتاب المقدس",
-          question: q.question || q.text || q.q || "",
-          options: Array.isArray(q.options) ? q.options : (q.choices || []),
-          answer: Number.isInteger(q.answer) ? q.answer : Number(q.correctIndex ?? q.correct ?? 0)
-        }))
-        .filter(q => q.question && q.options.length >= 2);
+        .map((q, idx) => {
+          const options = Array.isArray(q.options)
+            ? q.options
+            : (Array.isArray(q.opts) ? q.opts : (q.choices || []));
+          const rawAns = q.answer ?? q.ans ?? q.correctIndex ?? q.correct ?? 0;
+          const answer = Number.isInteger(rawAns) ? rawAns : Number(rawAns);
+
+          return {
+            id: String(q.id ?? `${payloadSection || fallbackSection}-${idx}`),
+            section: resolveSectionName(q.section || q.category || payloadSection, fallbackSection),
+            question: q.question || q.text || q.q || "",
+            options,
+            answer: Number.isFinite(answer) ? answer : 0,
+            explanation: q.exp || q.explanation || ""
+          };
+        })
+        .filter(q => q.question && Array.isArray(q.options) && q.options.length >= 2);
     }
 
     async function loadQuestionsFromRepoJson() {
@@ -808,6 +846,7 @@
       body.innerHTML = `
         <div class="q-text">${state.idx + 1}. ${q.question}</div>
         <div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}" type="button">${o}</button>`).join("")}</div>
+        <div id="quizExp" class="exp-box" style="display:none;"></div>
         <button id="nextBtn" class="btn primary" type="button">السؤال التالي</button>
       `;
 
@@ -825,6 +864,11 @@
             btn.classList.add("bad");
             body.querySelector(`.opt[data-i="${q.answer}"]`)?.classList.add("ok");
             beep(220);
+          }
+          if (q.explanation) {
+            const expEl = document.getElementById("quizExp");
+            expEl.textContent = `المرجع / الشرح: ${q.explanation}`;
+            expEl.style.display = "block";
           }
           persist();
           renderTop();
@@ -946,87 +990,4 @@
     document.getElementById("clearSelectionBtn")?.addEventListener("click", () => { state.selected.clear(); renderBuilder(); });
 
     document.getElementById("startCustomQuizBtn")?.addEventListener("click", () => {
-      const qs = state.bank.filter(q => state.selected.has(q.id));
-      if (!qs.length) return alert("اختاري سؤالًا واحدًا على الأقل.");
-      const title = document.getElementById("customQuizTitle").value.trim() || "مسابقة مخصصة";
-      const sec = Number(document.getElementById("customQuizTimer").value || 0);
-      startQuiz(qs, title, sec);
-    });
-
-    document.getElementById("saveCustomQuizBtn")?.addEventListener("click", () => {
-      const qs = state.bank.filter(q => state.selected.has(q.id));
-      if (!qs.length) return alert("اختاري سؤالًا واحدًا على الأقل.");
-      const title = document.getElementById("customQuizTitle").value.trim() || "مسابقة مخصصة";
-      const sec = Number(document.getElementById("customQuizTimer").value || 0);
-      state.quizzes.unshift({ title, timer: sec, questions: qs });
-      persist();
-      renderBuilder();
-    });
-
-    document.getElementById("developerQuizForm")?.addEventListener("submit", e => {
-      e.preventDefault();
-      const section = document.getElementById("developerQuizTitle").value.trim() || SECTIONS[0].name;
-      const question = document.getElementById("developerQuestionText").value.trim();
-      const options = document.getElementById("developerOptionsText").value.split(",").map(x => x.trim()).filter(Boolean);
-      const answer = Math.max(0, Math.min(options.length - 1, Number(document.getElementById("developerCorrectIndex").value || 1) - 1));
-      if (!question || options.length < 2) return alert("اكتبي السؤال واثنين على الأقل من الاختيارات.");
-      state.bank.push({ id: String(Date.now()), section, question, options, answer });
-      persist();
-      renderAll();
-      e.target.reset();
-      alert("تمت إضافة السؤال للبنك.");
-    });
-
-    document.getElementById("reloadJsonBtn")?.addEventListener("click", async () => {
-      await loadQuestionsFromRepoJson();
-      renderAll();
-      alert(`تمت المزامنة: ${state.bank.length} سؤال.`);
-    });
-
-    document.getElementById("devQrBtn")?.addEventListener("click", () => {
-      const url = buildShareUrl();
-      document.getElementById("devQrBox").innerHTML = `<img alt="QR" width="180" height="180" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}" /><div class="user-answered">${url}</div>`;
-    });
-
-    document.getElementById("copyShareLinkBtn")?.addEventListener("click", async () => {
-      const url = buildShareUrl();
-      try {
-        await navigator.clipboard.writeText(url);
-        alert("تم نسخ رابط المسابقة.");
-      } catch (_) {
-        alert(url);
-      }
-    });
-
-    document.getElementById("logoutBtn")?.addEventListener("click", () => {
-      state.user = "";
-      try {
-        localStorage.removeItem(KEYS.user);
-      } catch (_) {}
-      syncLogin();
-    });
-
-    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
-
-    (async function initApp() {
-      try {
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          for (const r of regs) await r.unregister();
-        }
-      } catch (_) {}
-
-      syncLogin();
-
-      try {
-        await loadQuestionsFromRepoJson();
-      } catch (_) {}
-
-      if (state.user) {
-        renderAll();
-        openQuizFromQuery();
-      }
-    })();
-  </script>
-</body>
-</html>
+      const
